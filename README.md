@@ -14,6 +14,7 @@
 |---|---|---|
 | 地図ページ | このリポジトリの `index.html`（GitHub Pages） | 地図・検索・麺AI・SHOPの画面 |
 | 受け口 | Supabase Edge Function `menbu-ask`（控え: `ops/menbu-ask.index.ts`） | 麺AI／店一覧／近くの麺の店／Tシャツ予約 |
+| 写真の受け口 | Supabase Edge Function `menbu-photo`（控え: `ops/menbu-photo.index.ts`） | 写真投稿。ページで長辺1280pxに縮めたJPEG（上限600KB）を公開バケット `menbu-photos` に預かり、表 `menbu_photos` に記録して1ポイント。同じ相手は1日10件まで |
 | 店データ | Supabase の表 `menbu_shops` | 行を足すとページとAIに反映される |
 | 取り込み記録 | Supabase の表 `menbu_imports` | 取り込み済みのLINE書き出しの記録 |
 | AI利用回数 | 表 `menbu_ai_usage`・`menbu_ai_ip`（関数 `menbu_ai_hit`） | 全体1日600回、同じ相手は1日80回まで。接続元は伏せ字で記録し8日で消える |
@@ -46,6 +47,7 @@
 
 ## 守ること
 
+- 投稿された写真は公開バケット `menbu-photos` に置かれ、URLを知っていれば誰でも見られる。投稿画面に「顔が写る写真は控えてください」と出している。不適切な写真は Supabase の Storage から消し、表 `menbu_photos` の行も消す。
 - このリポジトリとページは公開。メンバーの名前・LINEの発言・鍵は置かない。Tシャツ予約の名前は Supabase の表にだけあり、ページには出さない。
 - 鍵（AI・ホットペッパー・Google）は Supabase 側にだけあり、コードには書かない。
 - 受け口は `https://menbu-map.github.io` からの利用だけ受け付ける。URLを変えるときは受け口の `ORIGIN_RE` と、Googleの鍵の制限も変える。
