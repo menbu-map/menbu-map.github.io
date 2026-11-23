@@ -9,6 +9,8 @@ var ORIGIN_RE = /^https:\/\/menbu-map\.github\.io$/i;
 var BUCKET = "menbu-photos";
 var MAX_BYTES = 600*1024; // 1枚の上限（ページ側で長辺1280pxに縮めるので通常は200〜300KB）
 var PHOTO_IP_CAP = 10;    // 同じ相手からの写真投稿は1日10件まで（menbu-ask と同じ）
+var PHOTO_PT = 2;         // 写真1枚のポイント（「行った」は1ポイント）
+var FIRST_BONUS = 2;      // その店の最初の1枚のボーナス
 
 function cors(origin){
   return {"access-control-allow-origin":origin&&ORIGIN_RE.test(origin)?origin:"https://menbu-map.github.io","vary":"Origin","access-control-allow-headers":"authorization, x-client-info, apikey, content-type","access-control-allow-methods":"POST, OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store"};
@@ -25,8 +27,8 @@ async function clientKey(req){
   var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+"|"+SERVICE_KEY.slice(-16)));
   return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
 }
-async function pointAward(name,source,ref){
-  try{ await rest("menbu_points?on_conflict=name,source,ref",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({name:name,source:source,ref:ref,points:1})}); }catch(e){}
+async function pointAward(name,source,ref,pt){
+  try{ await rest("menbu_points?on_conflict=name,source,ref",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({name:name,source:source,ref:ref,points:pt||1})}); }catch(e){}
 }
 // data:image/...;base64,... を取り出し、先頭のバイトで画像の種類を確かめる
 function decodeImage(data){
@@ -64,13 +66,18 @@ Deno.serve(async function(req){
     var cr=await rest("menbu_photos?ip_hash=eq."+ih+"&created_at=gte."+encodeURIComponent(since)+"&select=id");
     var recent=cr.ok?await cr.json():[];
     if(recent.length>=PHOTO_IP_CAP){ return reply(origin,429,{error:"cap"}); }
+    // その店の最初の1枚か（先に確かめる。保存したあとだと自分の分が入ってしまう）
+    var fr=await rest("menbu_photos?shop_key=eq."+encodeURIComponent(shopKey)+"&select=id&limit=1");
+    var first=fr.ok?((await fr.json()).length===0):false;
     var url=await store(img);
     if(!url){ return reply(origin,502,{error:"store"}); }
     var ir=await rest("menbu_photos",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({name:name,shop_key:shopKey,shop_name:shopName,url:url,comment:comment,ip_hash:ih})});
     if(!ir.ok){ return reply(origin,502,{error:"save"}); }
     var row=(await ir.json())[0]||{};
-    if(row.id!=null){ await pointAward(name,"photo",String(row.id)); }
-    return reply(origin,200,{ok:true});
+    var pts=0;
+    if(row.id!=null){ await pointAward(name,"photo",String(row.id),PHOTO_PT); pts+=PHOTO_PT; }
+    if(first){ await pointAward(name,"photofirst",shopKey,FIRST_BONUS); pts+=FIRST_BONUS; }
+    return reply(origin,200,{ok:true,points:pts,first:first});
   }catch(e){
     console.error("menbu-photo",String((e&&e.message)||e));
     return reply(origin,502,{error:"upstream"});

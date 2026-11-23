@@ -193,6 +193,9 @@ li.menbu{border-left-color:var(--shu)}
 .photolist img{display:block;max-width:100%;max-height:180px;border-radius:6px;margin-top:4px}
 .photoform .pfprev{max-width:100%;max-height:160px;border-radius:8px;object-fit:cover}
 .photoform .pfpick{font-weight:700}
+.dnudge{margin:8px 0 0;padding:8px 10px;border:2px solid var(--shu);border-radius:10px;background:rgba(0,0,0,.02);font-size:14px}
+.dnudge button{margin-left:6px;font-weight:700}
+.dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -930,7 +933,7 @@ function stampBtn(x,kind,label){
     if(STAMPS[kind][k]){ delete STAMPS[kind][k]; on=false; }
     else{ STAMPS[kind][k]={n:x.name,la:x.lat,lo:x.lon,t:Date.now()}; on=true; track(kind); if(kind==="went"&&STAMPS.want[k]){ delete STAMPS.want[k]; } if(kind==="want"&&STAMPS.went[k]){ delete STAMPS.went[k]; } }
     saveStamps(); sync();
-    if(kind==="went"){ syncVisit(k,on); }
+    if(kind==="went"){ syncVisit(k,on); var bx=document.getElementById("detail"); if(on&&bx&&bx._nudge){ bx._nudge(); } }
     Array.prototype.forEach.call(b.parentNode.querySelectorAll("button[aria-pressed]"),function(o){ if(o!==b&&o._sync){ o._sync(); } });
   });
   b._sync=sync; sync(); return b;
@@ -998,7 +1001,10 @@ function selectShop(x,fromList){
   var ln=el("a","line","LINEで送る"); ln.href="https://line.me/R/share?text="+encodeURIComponent(x.name+"\n"+link+"\n（麺部マップより）"); ln.target="_blank"; ln.rel="noopener"; ln.addEventListener("click",function(){ track("share_line"); });
   var cp=el("button",null,"リンクをコピー"); cp.type="button"; cp.addEventListener("click",function(){ copyText(link,msg); track("share_copy"); });
   var rb=el("button",null,"情報がちがう"); rb.type="button";
-  var pb=el("button",null,"写真を投稿（ポイント）"); pb.type="button";
+  var PT_PHOTO=2, PT_FIRST=2, firstShot=false;
+  var pb=el("button",null,"📷 写真を投稿（＋"+PT_PHOTO+"ポイント）"); pb.type="button";
+  var fb=el("p","dfirst","📷 最初の1枚を募集中！（＋"+(PT_PHOTO+PT_FIRST)+"ポイント）"); fb.hidden=true; box.insertBefore(fb,acts);
+  var nd=el("p","dnudge"); nd.hidden=true; box.appendChild(nd);
   more.appendChild(ln); more.appendChild(cp); more.appendChild(pb); more.appendChild(rb); box.appendChild(more);
   // 写真投稿（スマホで撮る／選ぶ → ページで縮めて送る。投稿すると麺部ポイントが貯まる。顔が写る写真は控えてもらう）
   var pf=el("div","photoform"); pf.hidden=true;
@@ -1039,10 +1045,18 @@ function selectShop(x,fromList){
     pfMsg.textContent="写真を準備しています…"; pfGo.disabled=true; pfData="";
     shrink(f).then(function(d){ pfData=d; pfPrev.src=d; pfPrev.hidden=false; pfGo.disabled=false; pfMsg.textContent="顔が写る写真は控えてください。"; }).catch(function(){ pfPrev.hidden=true; pfMsg.textContent="この写真は読み込めませんでした。別の写真をお試しください。"; });
   });
+  function openPhotoForm(pick){ pf.hidden=false; loadPhotos(); try{ pf.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} if(pick){ pfFile.click(); } }
+  box._nudge=function(){
+    nd.textContent=""; nd.appendChild(document.createTextNode("✓ 行った！写真も載せると＋"+(firstShot?(PT_PHOTO+PT_FIRST):PT_PHOTO)+"ポイント"));
+    var nb=el("button",null,"📷 撮る／選ぶ"); nb.type="button"; nb.addEventListener("click",function(){ nd.hidden=true; openPhotoForm(true); });
+    nd.appendChild(nb); nd.hidden=false;
+  };
   function loadPhotos(){
     fetch(API_NEAR+"?photos=1&key="+encodeURIComponent(stampKey(x))).then(function(r){ return r.json(); }).then(function(j){
       pl.textContent="";
-      ((j&&j.photos)||[]).forEach(function(p){
+      var arr=(j&&j.photos)||[]; firstShot=(j&&j.photos)?arr.length===0:false;
+      fb.hidden=!firstShot; pb.textContent=firstShot?"📷 最初の1枚を投稿（＋"+(PT_PHOTO+PT_FIRST)+"ポイント）":"📷 写真を投稿（＋"+PT_PHOTO+"ポイント）";
+      arr.forEach(function(p){
         var li=el("li"); li.appendChild(el("span","pn",p.name+"："));
         var own=/^https:\/\/uvdodybrxmllldazdtbu\.supabase\.co\/storage\/v1\/object\/public\/menbu-photos\//.test(p.url||"");
         if(p.comment){ li.appendChild(el("span","pc",p.comment)); }
@@ -1057,6 +1071,7 @@ function selectShop(x,fromList){
     }).catch(function(){});
   }
   pb.addEventListener("click",function(){ pf.hidden=!pf.hidden; if(!pf.hidden){ loadPhotos(); } });
+  loadPhotos();
   pfGo.addEventListener("click",function(){
     var name=pfName.value.trim(), comment=pfComment.value.trim();
     if(!name){ pfMsg.textContent="お名前を入れてください。"; return; }
@@ -1064,7 +1079,7 @@ function selectShop(x,fromList){
     try{ localStorage.setItem("menbu_name",name); }catch(e){}
     pfGo.disabled=true; pfMsg.textContent="送っています…";
     fetch(API_PHOTO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,shopKey:stampKey(x),shopName:x.name,image:pfData,comment:comment})}).then(function(r){
-      if(r.ok){ pfMsg.textContent="ありがとうございます。ポイントに追加しました。"; pfData=""; pfFile.value=""; pfPrev.hidden=true; pfComment.value=""; loadPhotos(); return; }
+      if(r.ok){ r.json().then(function(j){ pfMsg.textContent="ありがとうございます！＋"+((j&&j.points)||PT_PHOTO)+"ポイント"+((j&&j.first)?"（最初の1枚ボーナス込み）":"")+"。"; }).catch(function(){ pfMsg.textContent="ありがとうございます。ポイントに追加しました。"; }); pfData=""; pfFile.value=""; pfPrev.hidden=true; pfComment.value=""; nd.hidden=true; loadPhotos(); return; }
       pfGo.disabled=false;
       pfMsg.textContent=r.status===429?"今日はこれ以上送れません。":(r.status===400?"写真かお名前を確かめてください。":"送れませんでした。少し待ってもう一度お試しください。");
     }).catch(function(){ pfGo.disabled=false; pfMsg.textContent="送れませんでした。通信の状態を確かめてください。"; });
