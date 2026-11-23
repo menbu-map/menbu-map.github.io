@@ -939,8 +939,18 @@ function stampBtn(x,kind,label){
   });
   b._sync=sync; sync(); return b;
 }
-function wentMenbu(){ var n=0; SEEDS.forEach(function(sd){ if(STAMPS.went["m:"+MENBU[sd[0]][0]]){ n++; } }); return n; }
-function updateStampCount(){ document.getElementById("stampn").textContent=wentMenbu()+"/"+SEEDS.length; }
+// 写真が投稿された麺部の店以外の店（開拓済み）も巡礼の対象。目印 "p:店名@緯度,経度" から店名と場所を取り出す
+function extraShops(){
+  var out=[];
+  Object.keys(PHOTOSHOPS).forEach(function(k){
+    var m=/^p:(.+)@(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(k);
+    if(m){ out.push({key:k,n:m[1],la:parseFloat(m[2]),lo:parseFloat(m[3])}); }
+  });
+  return out.sort(function(a,b){ return a.n<b.n?-1:(a.n>b.n?1:0); });
+}
+function wentMenbu(){ var n=0; SEEDS.forEach(function(sd){ if(STAMPS.went["m:"+MENBU[sd[0]][0]]){ n++; } }); extraShops().forEach(function(e){ if(STAMPS.went[e.key]){ n++; } }); return n; }
+function totalMenbu(){ return SEEDS.length+extraShops().length; }
+function updateStampCount(){ document.getElementById("stampn").textContent=wentMenbu()+"/"+totalMenbu(); }
 function openFromStamp(name,lat,lon){
   var mi=matchMenbu(name,lat,lon), x=null;
   results.forEach(function(r){ if(!x&&r.name===name&&Math.abs(r.lat-lat)<1e-3&&Math.abs(r.lon-lon)<1e-3){ x=r; } });
@@ -955,13 +965,15 @@ function renderStamps(){
     stName.addEventListener("change",function(){ try{ localStorage.setItem("menbu_name",stName.value.trim()); }catch(e){} });
     stName._wired=true;
   }
-  var done=wentMenbu();
-  document.getElementById("stampsum").textContent="麺部の店 "+done+" / "+SEEDS.length+" 軒"+(done&&done===SEEDS.length?"　全店制覇！":"");
-  SEEDS.slice().sort(function(a,b){ var A=!!STAMPS.went["m:"+MENBU[a[0]][0]], B=!!STAMPS.went["m:"+MENBU[b[0]][0]]; return A===B?0:(A?-1:1); }).forEach(function(sd){
-    var nm=MENBU[sd[0]][0], on=!!STAMPS.went["m:"+nm];
+  var done=wentMenbu(), total=totalMenbu();
+  document.getElementById("stampsum").textContent="麺部の店 "+done+" / "+total+" 軒"+(done&&done===total?"　全店制覇！":"");
+  var items=SEEDS.map(function(sd){ var nm=MENBU[sd[0]][0]; return {nm:nm,on:!!STAMPS.went["m:"+nm],ar:String(AREA_TXT[sd[0]]||"").replace(/（.*$/,""),la:sd[1],lo:sd[2]}; });
+  extraShops().forEach(function(e){ items.push({nm:e.n,on:!!STAMPS.went[e.key],ar:"写真で開拓",la:e.la,lo:e.lo}); });
+  items.sort(function(a,b){ return a.on===b.on?0:(a.on?-1:1); }).forEach(function(it){
+    var nm=it.nm, on=it.on;
     var li=el("li",on?"done":""); li.tabIndex=0; li.setAttribute("role","button");
-    li.appendChild(el("span","mk",on?"✓":"")); li.appendChild(el("span","nm",nm)); li.appendChild(el("span","ar",String(AREA_TXT[sd[0]]||"").replace(/（.*$/,"")));
-    function go(){ window.__closePanels(); openFromStamp(nm,sd[1],sd[2]); }
+    li.appendChild(el("span","mk",on?"✓":"")); li.appendChild(el("span","nm",nm)); li.appendChild(el("span","ar",it.ar));
+    function go(){ window.__closePanels(); openFromStamp(nm,it.la,it.lo); }
     li.addEventListener("click",go); li.addEventListener("keydown",function(e){ if(e.key==="Enter"){ go(); } });
     ul.appendChild(li);
   });
@@ -1082,7 +1094,7 @@ function selectShop(x,fromList){
     try{ localStorage.setItem("menbu_name",name); }catch(e){}
     pfGo.disabled=true; pfMsg.textContent="送っています…";
     fetch(API_PHOTO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,shopKey:stampKey(x),shopName:x.name,image:pfData,comment:comment})}).then(function(r){
-      if(r.ok){ r.json().then(function(j){ pfMsg.textContent="ありがとうございます！＋"+((j&&j.points)||PT_PHOTO)+"ポイント"+((j&&j.first)?"（最初の1枚ボーナス込み）":"")+"。"; }).catch(function(){ pfMsg.textContent="ありがとうございます。ポイントに追加しました。"; }); pfData=""; pfFile.value=""; pfPrev.hidden=true; pfComment.value=""; nd.hidden=true; PHOTOSHOPS[stampKey(x)]=1; loadPhotos(); try{ render(lastState); }catch(e){} return; }
+      if(r.ok){ r.json().then(function(j){ pfMsg.textContent="ありがとうございます！＋"+((j&&j.points)||PT_PHOTO)+"ポイント"+((j&&j.first)?"（最初の1枚ボーナス込み）":"")+"。"; }).catch(function(){ pfMsg.textContent="ありがとうございます。ポイントに追加しました。"; }); pfData=""; pfFile.value=""; pfPrev.hidden=true; pfComment.value=""; nd.hidden=true; PHOTOSHOPS[stampKey(x)]=1; updateStampCount(); loadPhotos(); try{ render(lastState); }catch(e){} return; }
       pfGo.disabled=false;
       pfMsg.textContent=r.status===429?"今日はこれ以上送れません。":(r.status===400?"写真かお名前を確かめてください。":"送れませんでした。少し待ってもう一度お試しください。");
     }).catch(function(){ pfGo.disabled=false; pfMsg.textContent="送れませんでした。通信の状態を確かめてください。"; });
@@ -1203,7 +1215,7 @@ fetch("https://uvdodybrxmllldazdtbu.supabase.co/functions/v1/menbu-ask?shops=1")
 // 写真が投稿された店は開拓済み扱い（地図の色・一覧・カードの「未開拓」を外す）
 fetch(API_PHOTO).then(function(r){ return r.json(); }).then(function(j){
   if(!j||!Array.isArray(j.keys)||!j.keys.length){ return; }
-  j.keys.forEach(function(k){ PHOTOSHOPS[k]=1; });
+  j.keys.forEach(function(k){ PHOTOSHOPS[k]=1; }); updateStampCount();
   if(results&&results.length){ render(lastState==="init"?"init":lastState); }
 }).catch(function(){});
 

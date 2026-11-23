@@ -42,6 +42,7 @@
 
 - 店を足す: `menbu_shops` に行を足す（ページの作り直しは不要）。LINEの書き出しを Googleドライブ「麺部LINE取り込み」に置くと、毎日の定期タスクが足す候補を山下さんに出し、返事をもらってから足す。
 - Tシャツの受付を開ける: `menbu_tshirt_config` の `open=true` と `price`・`deadline`（日付）・`sizes`・`colors`・`handover` を入れる。締切日の翌日から自動で受付終了になり、SHOPから消える。テストの予約は `status='canceled'` にする。
+- 巡礼リスト: `menbu_shops` の店に加えて、写真が投稿された麺部の店以外の店（表 `menbu_photos` の `shop_key` が `p:店名@緯度,経度`）も自動で巡礼の対象になる。数・一覧・「全店制覇」はその合計で数える。
 - 画面を直す: `index.html` を直して main に push（1分ほどで反映）。
 - 受け口を直す: `ops/menbu-ask.index.ts` を直して Supabase に配備し直す。配備したら控えも更新する。
 
