@@ -14,7 +14,7 @@
 |---|---|---|
 | 地図ページ | このリポジトリの `index.html`（GitHub Pages） | 地図・検索・麺AI・SHOPの画面 |
 | 受け口 | Supabase Edge Function `menbu-ask`（控え: `ops/menbu-ask.index.ts`） | 麺AI／店一覧／近くの麺の店／Tシャツ予約 |
-| 写真の受け口 | Supabase Edge Function `menbu-photo`（控え: `ops/menbu-photo.index.ts`） | 写真投稿。ページで長辺1280pxに縮めたJPEG（上限600KB）を公開バケット `menbu-photos` に預かり、表 `menbu_photos` に記録して2ポイント（その店の最初の1枚は＋2ポイントのボーナス。「行った」は1ポイント）。同じ相手は1日10件まで |
+| 写真の受け口 | Supabase Edge Function `menbu-photo`（控え: `ops/menbu-photo.index.ts`） | 写真投稿。ページで長辺1280pxに縮めたJPEG（上限600KB）を公開バケット `menbu-photos` に預かり、表 `menbu_photos` に記録して2ポイント（その店の最初の1枚は＋2ポイントのボーナス。「行った」は1ポイント）。同じ相手は1日10件まで。GET `?keys=1` は写真が投稿された店の目印の一覧（ページが「未開拓」を外すのに使う） |
 | 店データ | Supabase の表 `menbu_shops` | 行を足すとページとAIに反映される |
 | 取り込み記録 | Supabase の表 `menbu_imports` | 取り込み済みのLINE書き出しの記録 |
 | AI利用回数 | 表 `menbu_ai_usage`・`menbu_ai_ip`（関数 `menbu_ai_hit`） | 全体1日600回、同じ相手は1日80回まで。接続元は伏せ字で記録し8日で消える |

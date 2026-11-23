@@ -11,9 +11,10 @@ var MAX_BYTES = 600*1024; // 1枚の上限（ページ側で長辺1280pxに縮�
 var PHOTO_IP_CAP = 10;    // 同じ相手からの写真投稿は1日10件まで（menbu-ask と同じ）
 var PHOTO_PT = 2;         // 写真1枚のポイント（「行った」は1ポイント）
 var FIRST_BONUS = 2;      // その店の最初の1枚のボーナス
+var KEYS_CACHE = null, KEYS_AT = 0;
 
 function cors(origin){
-  return {"access-control-allow-origin":origin&&ORIGIN_RE.test(origin)?origin:"https://menbu-map.github.io","vary":"Origin","access-control-allow-headers":"authorization, x-client-info, apikey, content-type","access-control-allow-methods":"POST, OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store"};
+  return {"access-control-allow-origin":origin&&ORIGIN_RE.test(origin)?origin:"https://menbu-map.github.io","vary":"Origin","access-control-allow-headers":"authorization, x-client-info, apikey, content-type","access-control-allow-methods":"GET, POST, OPTIONS","content-type":"application/json; charset=utf-8","cache-control":"no-store"};
 }
 function reply(origin,code,obj){ return new Response(JSON.stringify(obj),{status:code,headers:cors(origin)}); }
 function rest(path,init){
@@ -54,6 +55,19 @@ async function store(img){
 Deno.serve(async function(req){
   var origin=req.headers.get("origin");
   if(req.method==="OPTIONS"){ return new Response(null,{status:204,headers:cors(origin)}); }
+  if(req.method==="GET"){
+    // 写真が投稿されたことのある店の目印の一覧（ページが「未開拓」を外すのに使う）。名前や写真のURLは返さない
+    if(!origin||!ORIGIN_RE.test(origin)){ return reply(origin,403,{error:"origin"}); }
+    try{
+      if(!KEYS_CACHE||Date.now()-KEYS_AT>60000){
+        var kr=await rest("menbu_photos?select=shop_key&limit=5000");
+        if(!kr.ok){ return reply(origin,502,{error:"upstream"}); }
+        var seen={}; (await kr.json()).forEach(function(x){ if(x&&x.shop_key){ seen[x.shop_key]=1; } });
+        KEYS_CACHE=Object.keys(seen); KEYS_AT=Date.now();
+      }
+      return reply(origin,200,{keys:KEYS_CACHE});
+    }catch(e){ console.error("menbu-photo keys",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
+  }
   if(req.method!=="POST"){ return reply(origin,405,{error:"method"}); }
   if(!origin||!ORIGIN_RE.test(origin)){ return reply(origin,403,{error:"origin"}); }
   try{
@@ -77,6 +91,7 @@ Deno.serve(async function(req){
     var pts=0;
     if(row.id!=null){ await pointAward(name,"photo",String(row.id),PHOTO_PT); pts+=PHOTO_PT; }
     if(first){ await pointAward(name,"photofirst",shopKey,FIRST_BONUS); pts+=FIRST_BONUS; }
+    KEYS_CACHE=null;
     return reply(origin,200,{ok:true,points:pts,first:first});
   }catch(e){
     console.error("menbu-photo",String((e&&e.message)||e));
