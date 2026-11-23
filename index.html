@@ -985,7 +985,7 @@ function selectShop(x,fromList){
   var cl=el("button","xbtn","×"); cl.type="button"; cl.setAttribute("aria-label","閉じて一覧に戻る"); cl.addEventListener("click",function(){ closeDetail(); });
   head.appendChild(cl); box.appendChild(head);
   var meta=el("div","meta");
-  meta.appendChild(el("span","tag "+(isM?"m":"n"),isM?"麺部の投稿あり":"未開拓"));
+  var tagEl=el("span","tag "+(isM?"m":"n"),isM?"麺部の投稿あり":"未開拓"); meta.appendChild(tagEl);
   meta.appendChild(el("span","tag",x.kind));
   if(hasOrigin&&x.d!=null){ meta.appendChild(el("span","tag",fmt(x.d))); }
   box.appendChild(meta);
@@ -1055,6 +1055,7 @@ function selectShop(x,fromList){
     fetch(API_NEAR+"?photos=1&key="+encodeURIComponent(stampKey(x))).then(function(r){ return r.json(); }).then(function(j){
       pl.textContent="";
       var arr=(j&&j.photos)||[]; firstShot=(j&&j.photos)?arr.length===0:false;
+      if(arr.length&&!isM){ tagEl.className="tag m"; tagEl.textContent="麺部の投稿あり"; } // 写真が投稿された店は開拓済み
       fb.hidden=!firstShot; pb.textContent=firstShot?"📷 最初の1枚を投稿（＋"+(PT_PHOTO+PT_FIRST)+"ポイント）":"📷 写真を投稿（＋"+PT_PHOTO+"ポイント）";
       arr.forEach(function(p){
         var li=el("li"); li.appendChild(el("span","pn",p.name+"："));
