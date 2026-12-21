@@ -301,6 +301,7 @@ li.menbu{border-left-color:var(--shu)}
     <ul>
       <li>現在地は、近くの店を探すためだけに使います。保存しません。</li>
       <li>使われ方は、「開いた回数」「検索」などの回数だけを、名前や場所と結びつけずに数えます。</li>
+      <li>何人が使っているかを数えるため、このスマホ（ブラウザ）にだけ置く無作為の番号を、開いた日に1日1回送ります。番号は名前や場所と結びつけず、8週間で消します。</li>
       <li>「行った」「行きたい」の記録は、このスマホ（ブラウザ）の中だけに保存します。サーバーには送りません。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。画面に出るのは参加・不参加の人数だけで、名前はほかの人に表示しません。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
@@ -908,7 +909,10 @@ function attrLink(a){
   return n;
 }
 // 使われ方を数える（名前や場所は送らない。種類ごとの回数だけ）
-function track(ev){ try{ var b=JSON.stringify({action:"ev",ev:ev}); if(!(navigator.sendBeacon&&navigator.sendBeacon(API_NEAR,b))){ fetch(API_NEAR,{method:"POST",body:b,keepalive:true}).catch(function(){}); } }catch(e){} }
+// 何人が使っているかを数えるため、このブラウザにだけ置く無作為の番号を、開いた日に1日1回だけ「visit」に添えて送る（名前や場所とは結びつけない）
+function devId(){ try{ var d=localStorage.getItem("menbu_dev")||""; if(!/^[0-9a-f]{32}$/.test(d)){ var a=new Uint8Array(16); crypto.getRandomValues(a); d=Array.prototype.map.call(a,function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); localStorage.setItem("menbu_dev",d); } return d; }catch(e){ return ""; } }
+function devToday(){ try{ var t=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10); if(localStorage.getItem("menbu_dev_day")===t){ return ""; } var d=devId(); if(d){ localStorage.setItem("menbu_dev_day",t); } return d; }catch(e){ return ""; } }
+function track(ev){ try{ var o={action:"ev",ev:ev}; if(ev==="visit"){ var d=devToday(); if(d){ o.d=d; } } var b=JSON.stringify(o); if(!(navigator.sendBeacon&&navigator.sendBeacon(API_NEAR,b))){ fetch(API_NEAR,{method:"POST",body:b,keepalive:true}).catch(function(){}); } }catch(e){} }
 function shareLink(x){ return location.origin+location.pathname+"#s="+x.lat.toFixed(5)+","+x.lon.toFixed(5)+"&n="+encodeURIComponent(x.name); }
 function copyText(t,msg){
   function ok(){ msg.textContent="リンクをコピーしました。"; }

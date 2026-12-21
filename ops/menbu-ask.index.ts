@@ -85,6 +85,10 @@ async function clientKey(req){
   var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+"|"+SERVICE_KEY.slice(-16)));
   return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
 }
+async function devKey(d){
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("dev|"+d+"|"+SERVICE_KEY.slice(-16)));
+  return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+}
 async function underCap(req){
   var r=await rest("rpc/menbu_ai_hit",{method:"POST",body:JSON.stringify({p_ip:await clientKey(req),p_ip_cap:IP_CAP,p_day_cap:DAILY_CAP})});
   if(!r.ok){ throw new Error("limit "+r.status); }
@@ -346,6 +350,8 @@ Deno.serve(async function(req){
     var ev=String(body.ev||"");
     if(!EV_OK[ev]){ return reply(origin,400,{error:"ev"}); }
     try{ await rest("rpc/menbu_event_hit",{method:"POST",body:JSON.stringify({p_ev:ev})}); }catch(e){}
+    // 何人が使っているか：ページの無作為の番号（32桁の16進）をそのまま置かず、伏せ字にして1日1件だけ残す（8週間で消える）
+    if(ev==="visit"&&/^[0-9a-f]{32}$/.test(String(body.d||""))){ try{ await rest("rpc/menbu_device_hit",{method:"POST",body:JSON.stringify({p_dev:await devKey(String(body.d))})}); }catch(e){} }
     return reply(origin,200,{ok:true});
   }
   if(body&&body.action==="report"){
