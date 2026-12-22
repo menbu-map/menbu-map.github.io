@@ -195,6 +195,14 @@ li.menbu{border-left-color:var(--shu)}
 .photoform .pfpick{font-weight:700}
 .dnudge{margin:8px 0 0;padding:8px 10px;border:2px solid var(--shu);border-radius:10px;background:rgba(0,0,0,.02);font-size:14px}
 .dnudge button{margin-left:6px;font-weight:700}
+.dnudge .nmrow{display:flex;gap:6px;margin-top:6px}
+.dnudge .nmrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--sumi);border-radius:8px}
+.dnudge .nmrow button{margin-left:0}
+.dnudge .ptok{font-weight:700;color:var(--shu)}
+.herebar{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--shu);border-radius:12px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:14px}
+.herebar .ht{flex:1;min-width:0}
+.herebar .hgo{font:inherit;font-weight:700;color:#fff;background:var(--shu);border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.herebar .hx{font:inherit;background:none;border:0;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--sub)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
 </head>
@@ -224,6 +232,7 @@ li.menbu{border-left-color:var(--shu)}
     <button type="button" class="chip" data-kw="パスタ" aria-pressed="false">パスタ</button>
   </div>
   <button type="button" id="area" class="areabtn" hidden>このエリアで探す</button>
+  <div id="herebar" class="herebar" hidden role="status"></div>
 </div>
 <button type="button" id="here" class="locbtn" aria-label="現在地から探す"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <section id="sheet" class="sheet" aria-label="店の一覧">
@@ -692,10 +701,38 @@ document.getElementById("here").addEventListener("click",function(){
   statusEl.textContent="現在地を確認しています…";
   navigator.geolocation.getCurrentPosition(function(p){
     search(p.coords.latitude,p.coords.longitude,true,1000,true);
+    hereShop(p.coords.latitude,p.coords.longitude,p.coords.accuracy);
   },function(){
     statusEl.textContent="現在地を取得できませんでした。位置情報を許可するか、地図を動かして「このエリアで探す」を押してください。";
   },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 });
+// 現在地が麺部の店から100m以内なら「いま○○にいますか？［行った！］」を出す（位置がぼやけているとき・もう行ったにしてある店では出さない）
+var HERE_M=100;
+function nearSeed(lat,lon){
+  var best=null;
+  SEEDS.forEach(function(sd){
+    var m=MENBU[sd[0]]; if(!m){ return; }
+    var d=dist(lat,lon,sd[1],sd[2]);
+    if(d<=HERE_M&&(!best||d<best.d)){ best={mi:sd[0],name:m[0],lat:sd[1],lon:sd[2],d:d}; }
+  });
+  return best;
+}
+function hereShop(lat,lon,acc){
+  var bar=document.getElementById("herebar"); bar.hidden=true; bar.textContent="";
+  if(acc!=null&&acc>HERE_M*1.5){ return; }
+  var s=nearSeed(lat,lon); if(!s||STAMPS.went["m:"+s.name]){ return; }
+  bar.appendChild(el("span","ht","いま「"+s.name+"」にいますか？"));
+  var go=el("button","hgo","行った！"); go.type="button";
+  var cx=el("button","hx","×"); cx.type="button"; cx.setAttribute("aria-label","閉じる");
+  go.addEventListener("click",function(){
+    bar.hidden=true;
+    var sent=markWent({name:s.name,lat:s.lat,lon:s.lon,mi:s.mi});
+    openFromStamp(s.name,s.lat,s.lon);
+    var bx=document.getElementById("detail"); if(bx&&bx._nudge){ bx._nudge(sent); }
+  });
+  cx.addEventListener("click",function(){ bar.hidden=true; });
+  bar.appendChild(go); bar.appendChild(cx); bar.hidden=false;
+}
 document.getElementById("area").addEventListener("click",function(){ var v=M.view(); search(v.lat,v.lon,false,v.r,false); });
 document.getElementById("only").addEventListener("change",function(){
   if(last && !this.checked){ search(last.lat,last.lon,last.showMe,lastR,false); } else { render(hasOrigin?"ok":"init"); }
@@ -925,20 +962,38 @@ try{ var sv0=JSON.parse(localStorage.getItem("menbu_stamps")||"null"); if(sv0&&s
 function stampKey(x){ return x.mi>=0?"m:"+MENBU[x.mi][0]:"p:"+x.name+"@"+x.lat.toFixed(3)+","+x.lon.toFixed(3); }
 function saveStamps(){ try{ localStorage.setItem("menbu_stamps",JSON.stringify(STAMPS)); }catch(e){} updateStampCount(); }
 // 「行った」記録をポイントに同期する（お名前が入っているときだけ。失敗しても記録はローカルに残るので気にしない）
+function myName(){ try{ return (localStorage.getItem("menbu_name")||"").trim(); }catch(e){ return ""; } }
 function syncVisit(key,on){
-  var name=""; try{ name=(localStorage.getItem("menbu_name")||"").trim(); }catch(e){}
-  if(!name){ return; }
-  try{ fetch(API_NEAR,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"visit",name:name,key:key,on:on})}).catch(function(){}); }catch(e){}
+  var name=myName();
+  if(!name){ return Promise.resolve(false); }
+  try{ return fetch(API_NEAR,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"visit",name:name,key:key,on:on})}).then(function(r){ return r.ok; }).catch(function(){ return false; }); }catch(e){ return Promise.resolve(false); }
+}
+// 自分の今のポイント（ランキングから探す。上位50人に入っていないときは null）
+function myPoints(){
+  var name=myName(); if(!name){ return Promise.resolve(null); }
+  return fetch(API_NEAR+"?points=1").then(function(r){ return r.json(); }).then(function(j){
+    var v=null; ((j&&j.points)||[]).forEach(function(p){ if(p.name===name){ v=p.points; } }); return v;
+  }).catch(function(){ return null; });
+}
+// 「行った」を1件つける（カードのボタンと、店の近くで出る「行った！」の両方から使う）
+function markWent(x){
+  var k=stampKey(x);
+  STAMPS.went[k]={n:x.name,la:x.lat,lo:x.lon,t:Date.now()}; if(STAMPS.want[k]){ delete STAMPS.want[k]; }
+  track("went"); saveStamps();
+  return syncVisit(k,true);
 }
 function stampBtn(x,kind,label){
   var b=el("button",null,label), k=stampKey(x); b.type="button";
   function sync(){ var on=!!STAMPS[kind][k]; b.setAttribute("aria-pressed",String(on)); b.textContent=(on?"✓ ":"")+label; }
   b.addEventListener("click",function(){
     var on;
-    if(STAMPS[kind][k]){ delete STAMPS[kind][k]; on=false; }
-    else{ STAMPS[kind][k]={n:x.name,la:x.lat,lo:x.lon,t:Date.now()}; on=true; track(kind); if(kind==="went"&&STAMPS.want[k]){ delete STAMPS.want[k]; } if(kind==="want"&&STAMPS.went[k]){ delete STAMPS.went[k]; } }
-    saveStamps(); sync();
-    if(kind==="went"){ syncVisit(k,on); var bx=document.getElementById("detail"); if(on&&bx&&bx._nudge){ bx._nudge(); } }
+    var sent=null;
+    if(STAMPS[kind][k]){ delete STAMPS[kind][k]; on=false; saveStamps(); if(kind==="went"){ syncVisit(k,false); } }
+    else if(kind==="went"){ on=true; sent=markWent(x); }
+    else{ STAMPS[kind][k]={n:x.name,la:x.lat,lo:x.lon,t:Date.now()}; on=true; track(kind); if(STAMPS.went[k]){ delete STAMPS.went[k]; } saveStamps(); }
+    sync();
+    var bx=document.getElementById("detail");
+    if(kind==="went"&&bx&&bx._nudge){ if(on){ bx._nudge(sent); } else { bx._nudge(null,true); } }
     Array.prototype.forEach.call(b.parentNode.querySelectorAll("button[aria-pressed]"),function(o){ if(o!==b&&o._sync){ o._sync(); } });
   });
   b._sync=sync; sync(); return b;
@@ -1064,10 +1119,37 @@ function selectShop(x,fromList){
     shrink(f).then(function(d){ pfData=d; pfPrev.src=d; pfPrev.hidden=false; pfGo.disabled=false; pfMsg.textContent="顔が写る写真は控えてください。"; }).catch(function(){ pfPrev.hidden=true; pfMsg.textContent="この写真は読み込めませんでした。別の写真をお試しください。"; });
   });
   function openPhotoForm(pick){ pf.hidden=false; loadPhotos(); try{ pf.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} if(pick){ pfFile.click(); } }
-  box._nudge=function(){
-    nd.textContent=""; nd.appendChild(document.createTextNode("✓ 行った！写真も載せると＋"+(firstShot?(PT_PHOTO+PT_FIRST):PT_PHOTO)+"ポイント"));
+  // 「行った」の直後に出す一言。お名前があれば＋1ptと今の合計、なければその場でお名前を入れられる
+  box._nudge=function(sent,off){
+    nd.textContent="";
+    if(off){ nd.hidden=true; return; }
+    var name=myName(), photoPt=firstShot?(PT_PHOTO+PT_FIRST):PT_PHOTO;
+    var head=el("div");
+    if(name){
+      var ok=el("span","ptok","✓ 行った！ ＋1pt"); head.appendChild(ok);
+      var tot=el("span"); head.appendChild(tot);
+      Promise.resolve(sent).then(function(){ return myPoints(); }).then(function(v){ if(v!=null){ tot.textContent="（あなた "+v+"pt）"; } });
+    } else {
+      head.appendChild(el("span","ptok","✓ 行った！"));
+      head.appendChild(document.createTextNode(" お名前を入れると＋1ptになります。"));
+    }
+    nd.appendChild(head);
+    if(!name){
+      var row=el("div","nmrow");
+      var ni=el("input"); ni.type="text"; ni.maxLength=30; ni.placeholder="お名前（LINEの表示名）"; ni.setAttribute("aria-label","お名前");
+      var ns=el("button",null,"ポイントにする"); ns.type="button";
+      ns.addEventListener("click",function(){
+        var v=ni.value.trim(); if(!v){ ni.focus(); return; }
+        try{ localStorage.setItem("menbu_name",v); }catch(e){}
+        if(pfName&&!pfName.value){ pfName.value=v; }
+        ns.disabled=true; box._nudge(syncVisit(stampKey(x),true));
+      });
+      ni.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); ns.click(); } });
+      row.appendChild(ni); row.appendChild(ns); nd.appendChild(row);
+    }
+    var pr=el("div"); pr.appendChild(document.createTextNode("写真も載せると＋"+photoPt+"pt"));
     var nb=el("button",null,"📷 撮る／選ぶ"); nb.type="button"; nb.addEventListener("click",function(){ nd.hidden=true; openPhotoForm(true); });
-    nd.appendChild(nb); nd.hidden=false;
+    pr.appendChild(nb); nd.appendChild(pr); nd.hidden=false;
   };
   function loadPhotos(){
     fetch(API_NEAR+"?photos=1&key="+encodeURIComponent(stampKey(x))).then(function(r){ return r.json(); }).then(function(j){
