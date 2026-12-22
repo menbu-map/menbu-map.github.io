@@ -1292,7 +1292,7 @@ results=seedResults(43.0608,141.3545,1e9);
 render("init");
 // ===== LINE（LIFF）から開いたとき、お名前が空ならLINEの表示名を入れる =====
 // LIFF_ID が空のあいだは何もしない。SDKはLINEの中で開いたときだけ読む（ふつうのブラウザでは外部の読み込みをしない）
-var LIFF_ID="";
+var LIFF_ID="2013338562-LCTIPg2w";
 function setNameIfEmpty(v){
   v=String(v||"").trim().slice(0,30); if(!v||myName()){ return false; }
   try{ localStorage.setItem("menbu_name",v); }catch(e){ return false; }
