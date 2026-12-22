@@ -1292,7 +1292,10 @@ results=seedResults(43.0608,141.3545,1e9);
 render("init");
 // ===== LINE（LIFF）から開いたとき、お名前が空ならLINEの表示名を入れる =====
 // LIFF_ID が空のあいだは何もしない。SDKはLINEの中で開いたときだけ読む（ふつうのブラウザでは外部の読み込みをしない）
-var LIFF_ID="2013338562-LCTIPg2w";
+// ?liff= はLINEミニアプリ（開発用・審査用・本番用）のエンドポイントに付けてある目印。目印がなければ、先に作ったLIFF（LINEログインのチャネル）として動く
+var LIFF_IDS={dev:"2013339182-e0pAkCWT",review:"2013339183-ImXYNLmI",mini:"2013339184-4iSSOX0x"};
+var LIFF_KIND=(/[?&]liff=(dev|review|mini)(?:&|$)/.exec(location.search)||[])[1]||"";
+var LIFF_ID=LIFF_IDS[LIFF_KIND]||"2013338562-LCTIPg2w";
 function setNameIfEmpty(v){
   v=String(v||"").trim().slice(0,30); if(!v||myName()){ return false; }
   try{ localStorage.setItem("menbu_name",v); }catch(e){ return false; }
@@ -1303,7 +1306,7 @@ function setNameIfEmpty(v){
 }
 (function(){
   if(!LIFF_ID){ return; }
-  var inLine=/ Line\//i.test(navigator.userAgent)||/[?&]liff\.state=/.test(location.search);
+  var inLine=!!LIFF_KIND||/ Line\//i.test(navigator.userAgent)||/[?&]liff\.state=/.test(location.search);
   if(!inLine){ return; }
   var sc=document.createElement("script"); sc.src="https://static.line-scdn.net/liff/edge/2/sdk.js"; sc.async=true;
   sc.onload=function(){
