@@ -258,7 +258,7 @@ li.menbu{border-left-color:var(--shu)}
 <section id="stamppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="stamph" hidden>
   <div class="phead"><h2 id="stamph">巡礼</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <p id="stampsum" class="stampsum"></p>
-  <p class="small">店のカードの「行った」「行きたい」で記録します。記録はこのスマホの中だけに残ります。お名前を入れると「行った」が麺部ポイントにも貯まります。</p>
+  <p class="small">店のカードの「行った」「行きたい」で記録します。記録はこのスマホの中に残ります。お名前を入れると「行った」が麺部ポイントにも貯まり、ランキングにお名前が出ます。</p>
   <div class="ts"><label for="stname">お名前（LINEの表示名・任意）<input id="stname" type="text" maxlength="30" autocomplete="nickname"></label></div>
   <h3 class="sth">行きたい</h3>
   <ul id="wantlist" class="stlist"></ul>
@@ -302,8 +302,9 @@ li.menbu{border-left-color:var(--shu)}
       <li>現在地は、近くの店を探すためだけに使います。保存しません。</li>
       <li>使われ方は、「開いた回数」「検索」などの回数だけを、名前や場所と結びつけずに数えます。</li>
       <li>何人が使っているかを数えるため、このスマホ（ブラウザ）にだけ置く無作為の番号を、開いた日に1日1回送ります。番号は名前や場所と結びつけず、8週間で消します。</li>
-      <li>「行った」「行きたい」の記録は、このスマホ（ブラウザ）の中だけに保存します。サーバーには送りません。</li>
-      <li>「予定」の出欠に入れた名前と参加・不参加は保存します。画面に出るのは参加・不参加の人数だけで、名前はほかの人に表示しません。</li>
+      <li>「行った」「行きたい」の記録は、このスマホ（ブラウザ）の中に保存します。お名前を入れている場合は、麺部ポイントのために「行った」の店とお名前をサーバーに保存します。</li>
+      <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
+      <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
       <li>地図の表示と店の検索のため、Google・ホットペッパー・OpenStreetMap・国土地理院の各サービスに通信します。</li>
     </ul>
