@@ -312,6 +312,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>使われ方は、「開いた回数」「検索」などの回数だけを、名前や場所と結びつけずに数えます。</li>
       <li>何人が使っているかを数えるため、このスマホ（ブラウザ）にだけ置く無作為の番号を、開いた日に1日1回送ります。番号は名前や場所と結びつけず、8週間で消します。</li>
       <li>「行った」「行きたい」の記録は、このスマホ（ブラウザ）の中に保存します。お名前を入れている場合は、麺部ポイントのために「行った」の店とお名前をサーバーに保存します。</li>
+      <li>LINEのアプリから開いたときは、お名前が空いていればLINEの表示名を入れます。LINEからはほかの情報を受け取りません。お名前は「巡礼」の画面で変えられます。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
       <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
@@ -1289,6 +1290,31 @@ function useGoogle(key){
 }
 results=seedResults(43.0608,141.3545,1e9);
 render("init");
+// ===== LINE（LIFF）から開いたとき、お名前が空ならLINEの表示名を入れる =====
+// LIFF_ID が空のあいだは何もしない。SDKはLINEの中で開いたときだけ読む（ふつうのブラウザでは外部の読み込みをしない）
+var LIFF_ID="";
+function setNameIfEmpty(v){
+  v=String(v||"").trim().slice(0,30); if(!v||myName()){ return false; }
+  try{ localStorage.setItem("menbu_name",v); }catch(e){ return false; }
+  ["stname"].forEach(function(id){ var n=document.getElementById(id); if(n&&!n.value){ n.value=v; } });
+  Array.prototype.forEach.call(document.querySelectorAll('input[aria-label="お名前"]'),function(n){ if(!n.value){ n.value=v; } });
+  if(window.__loadPoints){ try{ window.__loadPoints(); }catch(e){} }
+  return true;
+}
+(function(){
+  if(!LIFF_ID){ return; }
+  var inLine=/ Line\//i.test(navigator.userAgent)||/[?&]liff\.state=/.test(location.search);
+  if(!inLine){ return; }
+  var sc=document.createElement("script"); sc.src="https://static.line-scdn.net/liff/edge/2/sdk.js"; sc.async=true;
+  sc.onload=function(){
+    if(!window.liff){ return; }
+    liff.init({liffId:LIFF_ID}).then(function(){
+      if(!liff.isLoggedIn()){ return; }
+      return liff.getProfile().then(function(pr){ setNameIfEmpty(pr&&pr.displayName); });
+    }).catch(function(){});
+  };
+  document.head.appendChild(sc);
+})();
 // 店の一覧は受け口から最新を読む。読めないときは上に書いてある一覧のまま動く
 fetch("https://uvdodybrxmllldazdtbu.supabase.co/functions/v1/menbu-ask?shops=1").then(function(r){ return r.json(); }).then(function(j){
   if(!j||!Array.isArray(j.shops)||j.shops.length<MENBU.length||!Array.isArray(j.seeds)){ return; }
