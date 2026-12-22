@@ -20,6 +20,7 @@
 | AI利用回数 | 表 `menbu_ai_usage`・`menbu_ai_ip`（関数 `menbu_ai_hit`） | 全体1日600回、同じ相手は1日80回まで。接続元は伏せ字で記録し8日で消える |
 | Googleマップの回数 | 表 `menbu_gmaps_usage`（関数 `menbu_gmaps_hit`） | 地図の読み込みは1日300回まで。超えた日は国土地理院の地図で動く |
 | Googleの店検索の回数 | 表 `menbu_gplaces_usage`（関数 `menbu_gplaces_hit`） | 近くの麺の店のGoogle検索（Nearby Search Pro）は1日150回まで。超えた日はホットペッパーと地図データだけで出す |
+| 利用人数 | 表 `menbu_devices`（関数 `menbu_device_hit`。作り方: `ops/sql/20261222_menbu_devices.sql`） | 週に何人が使っているか。ページが開いた日に1日1回送る無作為の番号を、受け口で伏せ字にして1日1件だけ残す。名前・場所・接続元とは結びつけず、56日で消える。毎週の数字は `ops/sql/weekly_report.sql` |
 | Tシャツ予約 | 表 `menbu_tshirt_config`（設定1行）・`menbu_tshirt_orders`（予約） | 受付の開閉・価格・締切・サイズ・色と、予約の記録 |
 | 旧URL | `startright3/menbu-map` | 新URLへの転送だけ |
 
