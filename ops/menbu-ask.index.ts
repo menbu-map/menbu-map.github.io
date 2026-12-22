@@ -89,6 +89,28 @@ async function devKey(d){
   var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("dev|"+d+"|"+SERVICE_KEY.slice(-16)));
   return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
 }
+// LINEミニアプリのIDトークンをLINEに確かめ、利用者のID（sub）を元に戻せない値にしてから残す。
+// IDそのもの・トークンは保存しない。ページから来たIDは信じず、必ずLINEの確認を通す。
+var LINE_CHANNEL_ID = Deno.env.get("LINE_CHANNEL_ID") ?? "2013339182";
+async function lineKey(sub){
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("line|"+sub+"|"+SERVICE_KEY.slice(-16)));
+  return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+}
+async function lineLink(req,origin,body){
+  var tok=String((body&&body.idToken)||"");
+  if(!tok||tok.length>4096){ return reply(origin,400,{error:"bad"}); }
+  var vr=await fetch("https://api.line.me/oauth2/v2.1/verify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id_token:tok,client_id:LINE_CHANNEL_ID}).toString()});
+  if(!vr.ok){ return reply(origin,401,{error:"token"}); }
+  var v=await vr.json();
+  var sub=String((v&&v.sub)||"");
+  if(!/^U[0-9a-f]{32}$/.test(sub)){ return reply(origin,401,{error:"token"}); }
+  var d=String((body&&body.dev)||"");
+  var dk=/^[0-9a-f]{32}$/.test(d)?await devKey(d):null;
+  var name=String((body&&body.name)||"").trim().slice(0,20)||null;
+  var r=await rest("rpc/menbu_line_link",{method:"POST",body:JSON.stringify({p_key:await lineKey(sub),p_dev:dk,p_name:name})});
+  if(!r.ok){ return reply(origin,502,{error:"upstream"}); }
+  return reply(origin,200,{linked:true});
+}
 async function underCap(req){
   var r=await rest("rpc/menbu_ai_hit",{method:"POST",body:JSON.stringify({p_ip:await clientKey(req),p_ip_cap:IP_CAP,p_day_cap:DAILY_CAP})});
   if(!r.ok){ throw new Error("limit "+r.status); }
@@ -370,6 +392,7 @@ Deno.serve(async function(req){
   }
   if(body&&body.action==="tshirt"){ try{ return await tshirtOrder(req,origin,body); }catch(e){ console.error("tshirt",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(body&&body.action==="rsvp"){ try{ return await rsvpSet(req,origin,body); }catch(e){ console.error("rsvp",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
+  if(body&&body.action==="link"){ try{ return await lineLink(req,origin,body); }catch(e){ console.error("link",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(body&&body.action==="visit"){ try{ return await visitSet(req,origin,body); }catch(e){ console.error("visit",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(body&&body.action==="photo"){ try{ return await photoAdd(req,origin,body); }catch(e){ console.error("photo",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(!hasLlm){ return reply(origin,503,{error:"setup",missing:"llm"}); }
@@ -381,13 +404,14 @@ Deno.serve(async function(req){
   if(!here){ lat=null; lon=null; }
   try{
     if(!(await underCap(req))){ return reply(origin,429,{error:"cap"}); }
-    var place="", food="", haveParsed=(typeof body.place==="string"&&typeof body.food==="string");
-    if(haveParsed){ place=body.place.slice(0,40); food=body.food.slice(0,40); }
+    var place="", food="", fresh=false, haveParsed=(typeof body.place==="string"&&typeof body.food==="string");
+    if(haveParsed){ place=body.place.slice(0,40); food=body.food.slice(0,40); fresh=body.fresh===true; }
     else{
-      var parsed=pickJson(await llm("利用者の質問から、探したい場所と食べたいものを抜き出します。出力はJSONだけ：{\"place\":\"駅名・地名・施設名。現在地や近くとだけ言っている場合や、場所の指定がない場合は空文字\",\"food\":\"麺の種類や味（例：つけ麺、味噌ラーメン、そば）。指定がなければ空文字\"}","質問："+q,200))||{};
-      place=String(parsed.place||"").slice(0,40); food=String(parsed.food||"").slice(0,40);
+      var parsed=pickJson(await llm("利用者の質問から、探したい場所と食べたいものを抜き出します。出力はJSONだけ：{\"place\":\"駅名・地名・施設名。現在地や近くとだけ言っている場合や、場所の指定がない場合は空文字\",\"food\":\"麺の種類や味（例：つけ麺、味噌ラーメン、そば）。指定がなければ空文字\",\"fresh\":まだ麺部が行っていない店・未開拓の店を探しているなら true、そうでなければ false}","質問："+q,200))||{};
+      place=String(parsed.place||"").slice(0,40); food=String(parsed.food||"").slice(0,40); fresh=parsed.fresh===true;
     }
-    if(body.stage==="parse"){ return reply(origin,200,{place:place,food:food}); }
+    if(only){ fresh=false; }
+    if(body.stage==="parse"){ return reply(origin,200,{place:place,food:food,fresh:fresh}); }
     var point=null, usedPlace="";
     var plat=Number(body.plat), plon=Number(body.plon);
     if(place&&plat>20&&plat<50&&plon>120&&plon<150){ point={lat:plat,lon:plon}; usedPlace=place; }
@@ -403,17 +427,18 @@ Deno.serve(async function(req){
       var hp=await hotpepper(key,point.lat,point.lon,food,usedPlace?4:3);
       var used={}; hp.forEach(function(s){ if(s.mi>=0){ used[s.mi]=1; } });
       cands=menbuCandidates(point.lat,point.lon,2000).filter(function(c){ return !used[c.mi]; }).concat(hp).slice(0,28);
+      if(fresh){ cands=cands.filter(function(c){ return !c.menbu; }); }
     }
     if(!cands.length){ return reply(origin,200,{lead:"条件に合う店が見つかりませんでした。場所や言葉を変えて聞いてみてください。",items:[],source:only?"menbu":"hotpepper"}); }
     var lines=cands.map(function(c,i){
       return i+": "+c.name+" / "+(c.address||"場所不明")+(c.d!=null?" / "+(usedPlace?usedPlace+"から":"質問者から")+c.d+"m":"")+(c.genre?" / "+c.genre:"")+(c.catchcopy?" / "+c.catchcopy:"")+(c.hours?" / 営業："+c.hours:"")+(c.budget?" / 予算"+c.budget:"")+(c.menbu?" / 麺部の投稿あり"+(c.note?"（"+c.note+"）":""):" / 麺部は未開拓");
     }).join("\n");
-    var a=pickJson(await llm("あなたは札幌の麺好きの集まり「麺部」の案内役です。下の候補一覧だけを根拠に、質問に合う店を最大4軒、近い順を基本に選びます。麺の店でない候補は選びません。理由は、一覧に書いてあること（距離・ジャンル・紹介文・営業時間・麺部のメモ）だけで書きます。一覧にない味・名物・評判・人気は書きません。質問の麺を出す店かどうかが一覧から分からない店は、理由に「〜があるかは未確認」と書きます。麺部の投稿がある店は、条件に合うなら優先します。合う店がなければ picks を空にして lead でそう伝えます。出力はJSONだけ：{\"lead\":\"全体のひとこと（60字以内）\",\"picks\":[{\"i\":候補番号,\"why\":\"薦める理由（50字以内）\"}]}","質問："+q+"\n"+(only?"（麺部の投稿がある店だけから選ぶ）\n":"")+"候補一覧：\n"+lines,700))||{lead:"",picks:[]};
+    var a=pickJson(await llm("あなたは札幌の麺好きの集まり「麺部」の案内役です。下の候補一覧だけを根拠に、質問に合う店を最大4軒、近い順を基本に選びます。麺の店でない候補は選びません。理由は、一覧に書いてあること（距離・ジャンル・紹介文・営業時間・麺部のメモ）だけで書きます。一覧にない味・名物・評判・人気は書きません。質問の麺を出す店かどうかが一覧から分からない店は、理由に「〜があるかは未確認」と書きます。麺部の投稿がある店は、条件に合うなら優先します。合う店がなければ picks を空にして lead でそう伝えます。出力はJSONだけ：{\"lead\":\"全体のひとこと（60字以内）\",\"picks\":[{\"i\":候補番号,\"why\":\"薦める理由（50字以内）\"}]}","質問："+q+"\n"+(only?"（麺部の投稿がある店だけから選ぶ）\n":"")+(fresh?"（まだ麺部が行っていない店だけから選ぶ）\n":"")+"候補一覧：\n"+lines,700))||{lead:"",picks:[]};
     var items=(a.picks||[]).filter(function(p){ return Number.isInteger(p.i)&&p.i>=0&&p.i<cands.length; }).slice(0,4).map(function(p){
       var c=cands[p.i];
       return {name:c.name,address:c.address,access:c.access,hours:c.hours,budget:c.budget,uri:c.uri,menbu:c.menbu,note:c.note,d:c.d,from:usedPlace,lat:c.lat,lon:c.lon,why:String(p.why||"").slice(0,120)};
     });
-    return reply(origin,200,{lead:String(a.lead||"").slice(0,200),items:items,source:only?"menbu":"hotpepper",place:usedPlace,food:food});
+    return reply(origin,200,{lead:String(a.lead||"").slice(0,200),items:items,source:only?"menbu":"hotpepper",place:usedPlace,food:food,fresh:fresh});
   }catch(e){
     console.error("menbu-ask",String((e&&e.message)||e));
     return reply(origin,502,{error:"upstream"});

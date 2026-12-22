@@ -806,7 +806,7 @@ function geocode(q){
     if(last&&last.showMe){ base.lat=last.lat; base.lon=last.lon; }
     post(Object.assign({stage:"parse"},base)).then(function(x){
       if(x.code!==200){ fail(x.code); return; }
-      var body=Object.assign({place:x.j.place||"",food:x.j.food||""},base);
+      var body=Object.assign({place:x.j.place||"",food:x.j.food||"",fresh:!!x.j.fresh},base);
       var ready=body.place?geocode(body.place).then(function(g){ body.plat=g.lat; body.plon=g.lon; },function(){}):Promise.resolve();
       return ready.then(function(){ st.textContent="店を選んでいます…"; return post(body); }).then(function(y){
         if(y.code!==200){ fail(y.code); return; }
@@ -1314,10 +1314,22 @@ function setNameIfEmpty(v){
     if(!window.liff){ return; }
     liff.init({liffId:LIFF_ID}).then(function(){
       if(!liff.isLoggedIn()){ return; }
-      return liff.getProfile().then(function(pr){ setNameIfEmpty(pr&&pr.displayName); });
+      return liff.getProfile().then(function(pr){ setNameIfEmpty(pr&&pr.displayName); linkLine(); });
     }).catch(function(){});
   };
   document.head.appendChild(sc);
+  // ミニアプリ（openid つき）のときだけ、LINEのIDトークンを受け口へ送り、記録をLINEのアカウントにまとめる。1日1回。
+  // 受け口がLINEに問い合わせてトークンを確かめ、元に戻せない形にした値だけを残す。ページはIDそのものを扱わない。
+  function linkLine(){
+    try{
+      if(!LIFF_KIND||typeof liff.getIDToken!=="function"){ return; }
+      var t=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+      if(localStorage.getItem("menbu_line_day")===t){ return; }
+      var tok=liff.getIDToken(); if(!tok){ return; }
+      fetch(API_NEAR,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"link",idToken:tok,dev:devId(),name:myName()})})
+        .then(function(r){ if(r.ok){ localStorage.setItem("menbu_line_day",t); } }).catch(function(){});
+    }catch(e){}
+  }
 })();
 // 店の一覧は受け口から最新を読む。読めないときは上に書いてある一覧のまま動く
 fetch("https://uvdodybrxmllldazdtbu.supabase.co/functions/v1/menbu-ask?shops=1").then(function(r){ return r.json(); }).then(function(j){
