@@ -211,7 +211,7 @@ async function hpNear(key,lat,lon,r,kw){
   return out;
 }
 // ===== 麺部Tシャツの予約（部員向け。支払いは例会で手渡し） =====
-var EV_OK = {visit:1,search:1,card:1,route:1,share_line:1,share_copy:1,share_open:1,zero:1,went:1,want:1,stamps:1,ai:1,points:1,photo:1};
+var EV_OK = {poll_make:1,poll_vote:1,poll_decide:1,poll_share:1,visit:1,search:1,card:1,route:1,share_line:1,share_copy:1,share_open:1,zero:1,went:1,want:1,stamps:1,ai:1,points:1,photo:1};
 var REPORT_REASONS = ["閉店している","場所がちがう","麺の店ではない","その他"];
 var TS_IP_CAP = 5; // 同じ相手からの予約は1日5件まで
 var PHOTO_IP_CAP = 10; // 同じ相手からの写真投稿は1日10件まで
@@ -272,6 +272,106 @@ async function rsvpSet(req,origin,body){
   if(!ir.ok){ return reply(origin,502,{error:"save"}); }
   if(status==="yes"){ await pointAward(name,"rsvp",String(mid)); } else { await pointRevoke(name,"rsvp",String(mid)); }
   return reply(origin,200,{ok:true});
+}
+// ===== 日程調整（幹事AI・第1段階）。幹事が候補日を出し、みんなが○△×で答え、幹事が1タップで決める =====
+// 決める権限は、作った人のスマホに残る合言葉（key）で確かめる。表には合言葉を元に戻せない形でだけ残す。
+// 画面に出すのは候補日ごとの人数だけで、名前は出さない（出欠と同じ）。
+var POLL_IP_CAP = 3; // 同じ相手が作れる日程調整は1日3件まで
+var MARKS = {o:1,t:1,x:1};
+var DOW = ["日","月","火","水","木","金","土"];
+async function adminHash(k){
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("poll|"+k+"|"+SERVICE_KEY.slice(-16)));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+}
+function isDay(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||""))&&!isNaN(Date.parse(String(s)+"T00:00:00Z")); }
+function addDays(day,n){ return new Date(Date.parse(day+"T00:00:00Z")+n*86400000).toISOString().slice(0,10); }
+function dow(day){ return new Date(Date.parse(day+"T00:00:00Z")).getUTCDay(); }
+function cleanDays(arr){
+  var today=jstToday(), last=addDays(today,180), seen={}, out=[];
+  (Array.isArray(arr)?arr:[]).forEach(function(d){ d=String(d||"").slice(0,10); if(isDay(d)&&d>today&&d<=last&&!seen[d]){ seen[d]=1; out.push(d); } });
+  return out.sort().slice(0,12);
+}
+// 「1月末」「平日」などを、日付の範囲と曜日に直してから、受け口が候補日を数える（日付はAIに作らせない）
+async function pollPlan(req,origin,body){
+  var text=String((body&&body.text)||"").trim().slice(0,200);
+  if(!text){ return reply(origin,400,{error:"empty"}); }
+  if(!(ANTHROPIC_KEY||OPENAI_KEY)){ return reply(origin,503,{error:"setup",missing:"llm"}); }
+  if(!(await underCap(req))){ return reply(origin,429,{error:"cap"}); }
+  var today=jstToday();
+  var p=pickJson(await llm("麺部（札幌の麺好きの集まり）の幹事の依頼から、日程調整の案を作ります。今日は"+today+"（日本時間）です。出力はJSONだけ：{\"title\":\"会の名前（20字以内。例：第11回 麺部 45名への挑戦）\",\"from\":\"候補の最初の日 YYYY-MM-DD\",\"to\":\"候補の最後の日 YYYY-MM-DD\",\"weekdays\":[候補にする曜日。0=日〜6=土。指定がなければ[1,2,3,4,5]],\"time\":\"開始時刻（例：19:00。指定がなければ空文字）\",\"people\":人数（指定がなければ0）,\"note\":\"参加者に伝える一言（60字以内。依頼に書かれていることだけ）\"}","依頼："+text,300))||{};
+  var from=isDay(p.from)?String(p.from):addDays(today,7), to=isDay(p.to)?String(p.to):addDays(from,21);
+  if(from<=today){ from=addDays(today,1); }
+  if(to<from){ to=addDays(from,21); }
+  if(to>addDays(from,60)){ to=addDays(from,60); }
+  var wd=(Array.isArray(p.weekdays)?p.weekdays:[]).map(Number).filter(function(n){ return Number.isInteger(n)&&n>=0&&n<=6; });
+  if(!wd.length){ wd=[1,2,3,4,5]; }
+  var all=[]; for(var d=from; d<=to&&all.length<200; d=addDays(d,1)){ if(wd.indexOf(dow(d))>=0){ all.push(d); } }
+  // 多すぎるときは、範囲全体から均等に10日まで選ぶ
+  var days=all; if(all.length>10){ days=[]; for(var i=0;i<10;i++){ days.push(all[Math.round(i*(all.length-1)/9)]); } }
+  days=cleanDays(days);
+  var deadline=days.length?addDays(days[0],-7):addDays(today,7); if(deadline<=today){ deadline=addDays(today,Math.max(1,Math.min(3,Math.round((Date.parse(days[0]+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000)-1))); }
+  var time=/^\d{1,2}:\d{2}$/.test(String(p.time||""))?String(p.time):"";
+  var people=Number(p.people)>0?Math.min(200,Math.round(Number(p.people))):0;
+  var note=clean(p.note,100); if(time&&note.indexOf(time)<0){ note=(time+"〜。"+note).slice(0,100); }
+  return reply(origin,200,{title:clean(p.title,40)||"麺部 例会",days:days,deadline:deadline,note:note,people:people});
+}
+async function pollCreate(req,origin,body){
+  var title=clean(body.title,40), note=clean(body.note,200), days=cleanDays(body.days), deadline=String(body.deadline||"").slice(0,10);
+  if(!title){ return reply(origin,400,{error:"title"}); }
+  if(!days.length){ return reply(origin,400,{error:"days"}); }
+  if(!isDay(deadline)||deadline<jstToday()||deadline>days[days.length-1]){ return reply(origin,400,{error:"deadline"}); }
+  var ih=await clientKey(req), since=new Date(Date.now()-24*3600*1000).toISOString();
+  var cr=await rest("menbu_polls?ip_hash=eq."+ih+"&created_at=gte."+encodeURIComponent(since)+"&select=id");
+  var recent=cr.ok?await cr.json():[];
+  if(recent.length>=POLL_IP_CAP){ return reply(origin,429,{error:"cap"}); }
+  var key=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+  var ir=await rest("menbu_polls",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({title:title,note:note,days:days,deadline:deadline,admin_hash:await adminHash(key),ip_hash:ih})});
+  if(!ir.ok){ return reply(origin,502,{error:"save"}); }
+  var row=(await ir.json())[0]||{};
+  return reply(origin,200,{id:row.id,key:key});
+}
+async function pollGet(id){
+  var r=await rest("menbu_polls?id=eq."+id+"&select=id,title,note,days,deadline,status,decided_day,meetup_id");
+  var rows=r.ok?await r.json():[]; var p=rows[0]; if(!p){ return null; }
+  var vr=await rest("menbu_poll_votes?poll_id=eq."+id+"&select=marks");
+  var votes=vr.ok?await vr.json():[];
+  var counts={}; p.days.forEach(function(d){ counts[d]={o:0,t:0,x:0}; });
+  votes.forEach(function(v){ var m=v.marks||{}; p.days.forEach(function(d){ var k=m[d]; if(MARKS[k]){ counts[d][k]++; } }); });
+  // おすすめ：○が多い→△が多い→×が少ない→早い日
+  var best=p.days.slice().sort(function(a,b){ var A=counts[a],B=counts[b]; return (B.o-A.o)||(B.t-A.t)||(A.x-B.x)||(a<b?-1:1); })[0]||null;
+  if(best&&!counts[best].o&&!counts[best].t){ best=null; }
+  return {id:p.id,title:p.title,note:p.note,days:p.days,deadline:p.deadline,status:p.status,decided_day:p.decided_day,meetup_id:p.meetup_id,counts:counts,total:votes.length,best:best};
+}
+async function pollVote(req,origin,body){
+  var id=Number(body.poll_id), name=clean(body.name,30);
+  if(!(Number.isInteger(id)&&id>0)){ return reply(origin,400,{error:"poll"}); }
+  if(!name){ return reply(origin,400,{error:"name"}); }
+  var p=await pollGet(id); if(!p){ return reply(origin,404,{error:"poll"}); }
+  if(p.status!=="open"){ return reply(origin,409,{error:"closed"}); }
+  var marks={}, src=(body.marks&&typeof body.marks==="object")?body.marks:{};
+  p.days.forEach(function(d){ var k=String(src[d]||""); if(MARKS[k]){ marks[d]=k; } });
+  if(!Object.keys(marks).length){ return reply(origin,400,{error:"marks"}); }
+  var ir=await rest("menbu_poll_votes?on_conflict=poll_id,name",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({poll_id:id,name:name,marks:marks,ip_hash:await clientKey(req),updated_at:new Date().toISOString()})});
+  if(!ir.ok){ return reply(origin,502,{error:"save"}); }
+  return reply(origin,200,{ok:true});
+}
+async function pollDecide(req,origin,body){
+  var id=Number(body.poll_id), key=String(body.key||""), day=String(body.day||"").slice(0,10), note=clean(body.note,200);
+  if(!(Number.isInteger(id)&&id>0)||!/^[0-9a-f]{32}$/.test(key)){ return reply(origin,400,{error:"bad"}); }
+  var r=await rest("menbu_polls?id=eq."+id+"&select=id,title,note,days,status,admin_hash");
+  var rows=r.ok?await r.json():[]; var p=rows[0];
+  if(!p){ return reply(origin,404,{error:"poll"}); }
+  if(p.admin_hash!==await adminHash(key)){ return reply(origin,403,{error:"key"}); }
+  if(p.status!=="open"){ return reply(origin,409,{error:"closed"}); }
+  if(p.days.indexOf(day)<0){ return reply(origin,400,{error:"day"}); }
+  var mr=await rest("menbu_meetups",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({day:day,title:p.title,note:note||p.note||""})});
+  if(!mr.ok){ return reply(origin,502,{error:"save"}); }
+  var m=(await mr.json())[0]||{};
+  // 決めるのは1回だけ。同時に押されても、まだ決まっていないときだけ書き換える
+  var ur=await rest("menbu_polls?id=eq."+id+"&status=eq.open",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:"decided",decided_day:day,meetup_id:m.id})});
+  var upd=ur.ok?await ur.json():[];
+  if(!upd.length){ await rest("menbu_meetups?id=eq."+m.id,{method:"DELETE"}); return reply(origin,409,{error:"closed"}); }
+  return reply(origin,200,{ok:true,meetup_id:m.id,day:day,label:Number(day.slice(5,7))+"月"+Number(day.slice(8,10))+"日("+DOW[dow(day)]+")"});
 }
 // ===== 麺部ポイント（出欠の「参加」・巡礼の「行った」で貯まる） =====
 async function pointAward(name,source,ref){
@@ -337,6 +437,11 @@ Deno.serve(async function(req){
       try{ var pr=await rest("rpc/menbu_gplaces_hit",{method:"POST",body:JSON.stringify({p_cap:GPLACES_DAY_CAP})}); okp=pr.ok&&(await pr.json())===true; }catch(e){}
       return reply(origin,200,{ok:okp});
     }
+    if(sp.get("poll")){
+      var pid=Number(sp.get("poll"));
+      if(!(Number.isInteger(pid)&&pid>0)){ return reply(origin,400,{error:"poll"}); }
+      try{ var pg=await pollGet(pid); return pg?reply(origin,200,{poll:pg}):reply(origin,404,{error:"poll"}); }catch(e){ console.error("poll",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
+    }
     if(sp.get("meetups")){
       try{ return reply(origin,200,{meetups:await meetupsList()}); }catch(e){ console.error("meetups",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
     }
@@ -391,6 +496,10 @@ Deno.serve(async function(req){
     }catch(e){ return reply(origin,502,{error:"upstream"}); }
   }
   if(body&&body.action==="tshirt"){ try{ return await tshirtOrder(req,origin,body); }catch(e){ console.error("tshirt",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
+  if(body&&body.action==="pollplan"){ try{ return await pollPlan(req,origin,body); }catch(e){ console.error("pollplan",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
+  if(body&&body.action==="pollcreate"){ try{ return await pollCreate(req,origin,body); }catch(e){ console.error("pollcreate",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
+  if(body&&body.action==="pollvote"){ try{ return await pollVote(req,origin,body); }catch(e){ console.error("pollvote",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
+  if(body&&body.action==="polldecide"){ try{ return await pollDecide(req,origin,body); }catch(e){ console.error("polldecide",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(body&&body.action==="rsvp"){ try{ return await rsvpSet(req,origin,body); }catch(e){ console.error("rsvp",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(body&&body.action==="link"){ try{ return await lineLink(req,origin,body); }catch(e){ console.error("link",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }
   if(body&&body.action==="visit"){ try{ return await visitSet(req,origin,body); }catch(e){ console.error("visit",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); } }

@@ -175,6 +175,22 @@ li.menbu{border-left-color:var(--shu)}
 .evbtns button[aria-pressed="true"]{background:var(--sumi);color:#fff}
 .evcount{margin:0;font-size:13px;color:var(--sub)}
 .evnames{margin:0;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.pollmk{margin:4px 0 8px}
+#pollpanel textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--sumi);border-radius:4px;width:100%;resize:vertical;background:#fff}
+.pmdays,.pvdays{list-style:none;margin:4px 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.pmdays li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:4px 0}
+.pmdays button{font:inherit;font-size:14px;padding:2px 10px;border:1px solid var(--sumi);background:transparent;border-radius:4px;cursor:pointer}
+.pmadd{display:flex;gap:6px;align-items:center}
+.pvdays li{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #eee;padding:6px 0}
+.pvdays li.best .pvday::after{content:" おすすめ";font-size:12px;color:var(--shu);font-weight:700}
+.pvday{font-weight:700;min-width:6.5em}
+.pvmarks{display:flex;gap:4px}
+.pvmarks button{font:inherit;font-size:16px;width:40px;height:36px;border:1px solid var(--sumi);background:#fff;border-radius:4px;cursor:pointer}
+.pvmarks button[aria-pressed="true"]{background:var(--sumi);color:#fff}
+.pvcnt{font-size:12px;color:var(--sub);min-width:7.5em;text-align:right}
+.pvshare{border-top:2px solid var(--sumi);margin-top:10px;padding-top:8px}
+.pvshare pre{white-space:pre-wrap;font:inherit;font-size:13px;background:#f6f3ee;border-radius:4px;padding:8px;margin:4px 0}
+.pvrow{display:flex;gap:6px;flex-wrap:wrap}
 
 #infopanel .credit{margin:14px 0 8px;font-size:13px;line-height:1.8}
 #infopanel details.terms{margin:8px 0;border-top:1px solid #ddd;padding-top:8px;font-size:13px}
@@ -279,6 +295,41 @@ li.menbu{border-left-color:var(--shu)}
   <div class="ts"><label for="evname">お名前（ニックネームでOK。ほかの人には見えません）<input id="evname" type="text" maxlength="30" autocomplete="nickname"></label></div>
   <p id="eventnone" class="shopnone" hidden>いま予定はありません。</p>
   <ul id="eventlist" class="evlist"></ul>
+  <div class="ts pollmk"><button type="button" id="openpollmake">日程調整をつくる（幹事向け）</button></div>
+</section>
+<section id="pollpanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="pollh" hidden>
+  <div class="phead"><h2 id="pollh">日程調整</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
+  <div id="pollmake" class="ts" hidden>
+    <p class="small">どんな会を、いつごろやりたいかを書くと、麺AIが候補日の案を出します。直してから投票ページをつくり、LINEのグループに送ります。</p>
+    <label for="pmtext">やりたい会<textarea id="pmtext" maxlength="200" rows="3" placeholder="例：1月末の平日に45名で麺部をやりたい。19時くらいから"></textarea></label>
+    <button type="button" id="pmai">麺AIに案を出してもらう</button>
+    <p id="pmmsg" class="dmsg" role="status"></p>
+    <div id="pmform" hidden>
+      <label for="pmtitle">会の名前<input id="pmtitle" type="text" maxlength="40"></label>
+      <p class="small">候補日（「外す」で消せます）</p>
+      <ul id="pmdays" class="pmdays"></ul>
+      <div class="pmadd"><input id="pmaddday" type="date" aria-label="足す候補日"><button type="button" id="pmaddbtn">候補日を足す</button></div>
+      <label for="pmdeadline">回答の締切<input id="pmdeadline" type="date"></label>
+      <label for="pmnote">参加者への一言<textarea id="pmnote" maxlength="200" rows="2"></textarea></label>
+      <button type="button" id="pmgo">投票ページをつくる</button>
+    </div>
+  </div>
+  <div id="pollview" hidden>
+    <p id="pvtitle" class="stampsum"></p>
+    <p id="pvnote" class="small"></p>
+    <p id="pvinfo" class="small"></p>
+    <div class="ts"><label for="pvname">お名前（ニックネームでOK。ほかの人には見えません）<input id="pvname" type="text" maxlength="30" autocomplete="nickname"></label></div>
+    <ul id="pvdays" class="pvdays"></ul>
+    <div class="ts"><button type="button" id="pvsend">この内容で答える</button></div>
+    <p id="pvmsg" class="dmsg" role="status"></p>
+    <div id="pvadmin" class="pvshare" hidden>
+      <p class="small"><b>幹事のメニュー</b>（この投票ページをつくったスマホだけに出ます）</p>
+      <pre id="pvtext"></pre>
+      <div class="pvrow ts"><button type="button" id="pvline">LINEで送る</button><button type="button" id="pvcopy">文面をコピー</button></div>
+      <div id="pvdecide" class="ts"></div>
+      <p id="pvamsg" class="dmsg" role="status"></p>
+    </div>
+  </div>
 </section>
 <section id="pointpanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="pointh" hidden>
   <div class="phead"><h2 id="pointh">麺部ポイント</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
@@ -314,6 +365,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>「行った」「行きたい」の記録は、このスマホ（ブラウザ）の中に保存します。お名前を入れている場合は、麺部ポイントのために「行った」の店とお名前をサーバーに保存します。</li>
       <li>LINEのアプリから開いたときは、お名前が空いていればLINEの表示名を入れます。LINEからはほかの情報を受け取りません。お名前は「巡礼」の画面で変えられます。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
+      <li>「日程調整」で回答に入れた名前と○△×は保存します。画面に出るのは候補日ごとの人数だけです。幹事が麺AIに候補日の案を頼んだ文章は、案を作るためにAnthropic社に送り、保存しません。</li>
       <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
       <li>地図の表示と店の検索のため、Google・ホットペッパー・OpenStreetMap・国土地理院の各サービスに通信します。</li>
@@ -918,6 +970,166 @@ document.getElementById("find").addEventListener("submit",function(ev){
   nameEl.addEventListener("change",function(){ try{ localStorage.setItem("menbu_name",nameEl.value.trim()); }catch(e){} load(); });
   window.__loadEvents=load;
 })();
+// ===== 日程調整（幹事AI・第1段階）。候補日の案→投票ページ→○△×→幹事が1タップで決める =====
+// グループへは、幹事が「LINEで送る」を押して自分で送る（自動では投稿しない）。決める合言葉は作ったスマホにだけ残る。
+(function(){
+  var API="https://uvdodybrxmllldazdtbu.supabase.co/functions/v1/menbu-ask";
+  var SHARE_BASE="https://liff.line.me/2013338562-LCTIPg2w"; // グループで使っているLINEの入口。ミニアプリの審査が通ったら差し替える
+  var DOW=["日","月","火","水","木","金","土"];
+  var $=function(id){ return document.getElementById(id); };
+  function label(d){ var t=new Date(d+"T00:00:00Z"); return (t.getUTCMonth()+1)+"/"+t.getUTCDate()+"("+DOW[t.getUTCDay()]+")"; }
+  function keys(){ try{ return JSON.parse(localStorage.getItem("menbu_poll_keys")||"{}")||{}; }catch(e){ return {}; } }
+  function myVotes(){ try{ return JSON.parse(localStorage.getItem("menbu_poll_votes")||"{}")||{}; }catch(e){ return {}; } }
+  function post(body){ return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {code:r.status,j:j}; }); }); }
+  function today(){ return new Date(Date.now()+9*3600*1000).toISOString().slice(0,10); }
+  function pollLink(id){ return SHARE_BASE+"?poll="+id; }
+  // グループへ送る：LINEの中で共有の機能が使えればそれで、だめならLINEの「送る」画面を開く
+  function shareText(text,msg){
+    track("poll_share");
+    try{
+      if(window.liff&&liff.isApiAvailable&&liff.isApiAvailable("shareTargetPicker")){
+        liff.shareTargetPicker([{type:"text",text:text}]).then(function(r){ msg.textContent=r?"送りました。":""; }).catch(function(){ location.href="https://line.me/R/share?text="+encodeURIComponent(text); });
+        return;
+      }
+    }catch(e){}
+    window.open("https://line.me/R/share?text="+encodeURIComponent(text),"_blank","noopener");
+  }
+  function copyText(text,msg){
+    try{ navigator.clipboard.writeText(text).then(function(){ msg.textContent="コピーしました。LINEのグループに貼って送ってください。"; },function(){ msg.textContent="コピーできませんでした。文面を長押しして選んでください。"; }); }catch(e){ msg.textContent="コピーできませんでした。文面を長押しして選んでください。"; }
+  }
+  // ---- つくる ----
+  var draftDays=[];
+  function renderDraft(){
+    var ul=$("pmdays"); ul.textContent="";
+    draftDays.sort();
+    draftDays.forEach(function(d){
+      var li=el("li"); li.appendChild(el("span",null,label(d)));
+      var b=el("button",null,"外す"); b.type="button"; b.addEventListener("click",function(){ draftDays=draftDays.filter(function(x){ return x!==d; }); renderDraft(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function openMake(){
+    $("pollview").hidden=true; $("pollmake").hidden=false; $("pmmsg").textContent="";
+    window.__openPanel("pollpanel");
+  }
+  $("openpollmake").addEventListener("click",openMake);
+  $("pmai").addEventListener("click",function(){
+    var t=$("pmtext").value.trim(), msg=$("pmmsg"), b=$("pmai");
+    if(!t){ msg.textContent="やりたい会を書いてください。"; return; }
+    b.disabled=true; msg.textContent="麺AIが候補日を考えています…";
+    post({action:"pollplan",text:t}).then(function(x){
+      b.disabled=false;
+      if(x.code!==200){ msg.textContent=x.code===429?"今日は麺AIの上限に達しました。候補日を自分で足してください。":"案を出せませんでした。候補日を自分で足してください。"; $("pmform").hidden=false; return; }
+      $("pmtitle").value=x.j.title||""; draftDays=(x.j.days||[]).slice(); $("pmdeadline").value=x.j.deadline||""; $("pmnote").value=x.j.note||"";
+      renderDraft(); $("pmform").hidden=false;
+      msg.textContent="案を出しました（候補"+draftDays.length+"日）。直してから「投票ページをつくる」を押してください。";
+    }).catch(function(){ b.disabled=false; msg.textContent="通信できませんでした。もう一度お試しください。"; });
+  });
+  $("pmaddbtn").addEventListener("click",function(){
+    var d=$("pmaddday").value;
+    if(!d||d<=today()){ $("pmmsg").textContent="明日以降の日を選んでください。"; return; }
+    if(draftDays.indexOf(d)<0&&draftDays.length<12){ draftDays.push(d); }
+    $("pmaddday").value=""; renderDraft();
+  });
+  $("pmgo").addEventListener("click",function(){
+    var msg=$("pmmsg"), b=$("pmgo"), title=$("pmtitle").value.trim(), dl=$("pmdeadline").value;
+    if(!title){ msg.textContent="会の名前を入れてください。"; return; }
+    if(!draftDays.length){ msg.textContent="候補日を1日以上入れてください。"; return; }
+    if(!dl||dl<today()||dl>draftDays[draftDays.length-1]){ msg.textContent="締切は、今日から最後の候補日までの間にしてください。"; return; }
+    b.disabled=true; msg.textContent="投票ページをつくっています…";
+    post({action:"pollcreate",title:title,note:$("pmnote").value.trim(),days:draftDays,deadline:dl}).then(function(x){
+      b.disabled=false;
+      if(x.code!==200){ msg.textContent=x.code===429?"今日つくれる日程調整の数に達しました。明日またお試しください。":"つくれませんでした。入力を確かめてください。"; return; }
+      var k=keys(); k[x.j.id]=x.j.key; try{ localStorage.setItem("menbu_poll_keys",JSON.stringify(k)); }catch(e){}
+      track("poll_make"); openPoll(x.j.id);
+    }).catch(function(){ b.disabled=false; msg.textContent="通信できませんでした。もう一度お試しください。"; });
+  });
+  // ---- 答える・決める ----
+  var cur=null, picks={};
+  function render(p){
+    cur=p; $("pollmake").hidden=true; $("pollview").hidden=false;
+    $("pvtitle").textContent=p.title; $("pvnote").textContent=p.note||""; $("pvnote").hidden=!p.note;
+    var decided=p.status==="decided";
+    $("pvinfo").textContent=decided?(label(p.decided_day)+"に決まりました。参加・不参加は「予定」から入れてください。"):("○△×で答えてください。締切 "+label(p.deadline)+"・回答 "+p.total+"人");
+    var ul=$("pvdays"); ul.textContent="";
+    var mine=myVotes()[p.id]||{}; picks=Object.assign({},mine);
+    p.days.forEach(function(d){
+      var c=p.counts[d]||{o:0,t:0,x:0};
+      var li=el("li",(!decided&&p.best===d)||(decided&&p.decided_day===d)?"best":"");
+      li.appendChild(el("span","pvday",label(d)));
+      var g=el("span","pvmarks");
+      [["o","○"],["t","△"],["x","×"]].forEach(function(m){
+        var b=el("button",null,m[1]); b.type="button"; b.setAttribute("aria-label",label(d)+" "+m[1]); b.setAttribute("aria-pressed",String(picks[d]===m[0])); b.disabled=decided;
+        b.addEventListener("click",function(){ picks[d]=m[0]; Array.prototype.forEach.call(g.children,function(o){ o.setAttribute("aria-pressed",String(o===b)); }); });
+        g.appendChild(b);
+      });
+      li.appendChild(g); li.appendChild(el("span","pvcnt","○"+c.o+" △"+c.t+" ×"+c.x));
+      ul.appendChild(li);
+    });
+    $("pvsend").parentNode.hidden=decided; $("pvname").parentNode.parentNode.hidden=decided;
+    // 幹事のメニュー
+    var key=keys()[p.id]; $("pvadmin").hidden=!key;
+    if(key){
+      var text=decided
+        ?("【麺部】"+p.title+"は "+label(p.decided_day)+" に決まりました！"+(p.note?"\n"+p.note:"")+"\n参加・不参加はこちらから\n"+pollLink(p.id))
+        :("【麺部】"+p.title+" の日程調整です"+(p.note?"\n"+p.note:"")+"\n候補："+p.days.map(label).join("、")+"\n○△×で答えてください（締切 "+label(p.deadline)+"）\n"+pollLink(p.id));
+      $("pvtext").textContent=text;
+      var dz=$("pvdecide"); dz.textContent="";
+      if(!decided&&p.best){
+        dz.appendChild(el("p","small","おすすめは "+label(p.best)+"（○"+p.counts[p.best].o+" △"+p.counts[p.best].t+"）です。決めると「予定」に入り、みんなが参加・不参加を入れられます。"));
+        var db=el("button",null,label(p.best)+"に決める"); db.type="button";
+        db.addEventListener("click",function(){ decide(p.best); });
+        dz.appendChild(db);
+        if(p.days.length>1){
+          var sel=el("select"); sel.setAttribute("aria-label","ほかの日に決める");
+          p.days.forEach(function(d){ var o=el("option",null,label(d)); o.value=d; sel.appendChild(o); });
+          var ob=el("button",null,"選んだ日に決める"); ob.type="button"; ob.addEventListener("click",function(){ decide(sel.value); });
+          var row=el("div","pvrow"); row.appendChild(sel); row.appendChild(ob); dz.appendChild(row);
+        }
+      }else if(!decided){ dz.appendChild(el("p","small","まだ回答がありません。グループに送って、答えを集めましょう。")); }
+    }
+  }
+  function decide(day){
+    var msg=$("pvamsg");
+    if(!confirm(label(day)+"に決めます。あとから変えられません。よいですか？")){ return; }
+    msg.textContent="決めています…";
+    post({action:"polldecide",poll_id:cur.id,key:keys()[cur.id],day:day}).then(function(x){
+      if(x.code!==200){ msg.textContent=x.code===409?"もう決まっています。":"決められませんでした。もう一度お試しください。"; return; }
+      track("poll_decide"); msg.textContent=x.j.label+"に決めました。下の文面を「LINEで送る」でグループに知らせてください。"; openPoll(cur.id,true);
+    }).catch(function(){ msg.textContent="通信できませんでした。もう一度お試しください。"; });
+  }
+  $("pvsend").addEventListener("click",function(){
+    var name=$("pvname").value.trim(), msg=$("pvmsg");
+    if(!name){ msg.textContent="お名前を入れてください。"; return; }
+    if(!Object.keys(picks).length){ msg.textContent="候補日ごとに○△×を選んでください。"; return; }
+    try{ localStorage.setItem("menbu_name",name); }catch(e){}
+    msg.textContent="送っています…";
+    post({action:"pollvote",poll_id:cur.id,name:name,marks:picks}).then(function(x){
+      if(x.code!==200){ msg.textContent=x.code===409?"もう日程が決まりました。":"送れませんでした。もう一度お試しください。"; return; }
+      var v=myVotes(); v[cur.id]=picks; try{ localStorage.setItem("menbu_poll_votes",JSON.stringify(v)); }catch(e){}
+      track("poll_vote"); msg.textContent="答えました。変えるときは、選び直してもう一度押してください。"; openPoll(cur.id,true);
+    }).catch(function(){ msg.textContent="通信できませんでした。もう一度お試しください。"; });
+  });
+  $("pvline").addEventListener("click",function(){ shareText($("pvtext").textContent,$("pvamsg")); });
+  $("pvcopy").addEventListener("click",function(){ copyText($("pvtext").textContent,$("pvamsg")); });
+  function openPoll(id,keep){
+    fetch(API+"?poll="+id).then(function(r){ return r.json(); }).then(function(j){
+      if(!j||!j.poll){ return; }
+      if(!keep){ $("pvmsg").textContent=""; $("pvamsg").textContent=""; }
+      try{ $("pvname").value=$("pvname").value||localStorage.getItem("menbu_name")||""; }catch(e){}
+      render(j.poll); if($("pollpanel").hidden){ window.__openPanel("pollpanel"); }
+    }).catch(function(){});
+  }
+  window.__openPoll=openPoll;
+  // ?poll=番号 で開いたとき（LINEの入口から来たときは liff.state の中に入っている）
+  function pollFromUrl(){
+    var m=/[?&]poll=(\d{1,9})(?:&|$)/.exec(location.search); if(m){ return m[1]; }
+    var st=/[?&]liff\.state=([^&]*)/.exec(location.search);
+    if(st){ try{ var m2=/[?&]poll=(\d{1,9})(?:&|$)/.exec(decodeURIComponent(st[1])); if(m2){ return m2[1]; } }catch(e){} }
+    return "";
+  }
+  var pid=pollFromUrl(); if(pid){ setTimeout(function(){ openPoll(Number(pid)); },0); }
+})();
 // ===== 麺部ポイント（出欠の参加・巡礼の「行った」で貯まる） =====
 (function(){
   var API="https://uvdodybrxmllldazdtbu.supabase.co/functions/v1/menbu-ask";
@@ -1388,7 +1600,7 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
 })();
 // SHOP・このマップについて・麺AIの窓（どれかひとつだけ開く）
 (function(){
-  var ids=["shoppanel","infopanel","aipanel","stamppanel","eventpanel","pointpanel"], aib=document.getElementById("aiopen");
+  var ids=["shoppanel","infopanel","aipanel","stamppanel","eventpanel","pointpanel","pollpanel"], aib=document.getElementById("aiopen");
   function closeAll(){ ids.forEach(function(id){ document.getElementById(id).hidden=true; }); aib.setAttribute("aria-expanded","false"); if(location.hash==="#shop"){ history.replaceState(null,"",location.pathname+location.search); } }
   function open(id){
     closeAll(); var p=document.getElementById(id); p.hidden=false;
