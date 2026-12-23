@@ -397,7 +397,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>LINEのアプリから開いたときは、お名前が空いていればLINEの表示名を入れます。LINEからはほかの情報を受け取りません。お名前は「巡礼」の画面で変えられます。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
       <li>「日程調整」で回答に入れた名前と○△×は保存します。画面に出るのは候補日ごとの人数だけです。幹事が麺AIに候補日の案を頼んだ文章は、案を作るためにAnthropic社に送り、保存しません。</li>
-      <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。</li>
+      <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。写真は明るさや背景を整えて、トップのカードにも使うことがあります。外してほしいときはお知らせください。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
       <li>地図の表示と店の検索のため、Google・ホットペッパー・OpenStreetMap・国土地理院の各サービスに通信します。</li>
     </ul>
@@ -1337,9 +1337,10 @@ function selectShop(x,fromList){
   var pfPrev=el("img","pfprev"); pfPrev.hidden=true; pfPrev.alt="選んだ写真";
   var pfComment=el("input"); pfComment.type="text"; pfComment.maxLength=100; pfComment.placeholder="ひとこと（任意）"; pfComment.setAttribute("aria-label","ひとこと");
   var pfGo=el("button",null,"送る"); pfGo.type="button"; pfGo.disabled=true;
+  var pfUse=el("p","dmsg","写真は明るさや背景を整えて、トップのカードにも使うことがあります。外してほしいときはお知らせください。"); pfUse.style.fontWeight="400";
   var pfMsg=el("p","dmsg","顔が写る写真は控えてください。");
   var pfData="";
-  pf.appendChild(pfName); pf.appendChild(pfPick); pf.appendChild(pfFile); pf.appendChild(pfPrev); pf.appendChild(pfComment); pf.appendChild(pfGo); pf.appendChild(pfMsg);
+  pf.appendChild(pfName); pf.appendChild(pfPick); pf.appendChild(pfFile); pf.appendChild(pfPrev); pf.appendChild(pfComment); pf.appendChild(pfUse); pf.appendChild(pfGo); pf.appendChild(pfMsg);
   var pl=el("ul","photolist");
   box.appendChild(pf); box.appendChild(pl);
   // 写真を長辺1280pxのJPEGに縮める（300KB前後。上限600KBを超えるときは画質を下げて縮め直す）
