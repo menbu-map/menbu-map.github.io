@@ -1,1 +1,82 @@
-{}
+{
+ "p:カモメ４６@43.013,141.388": {
+  "img": "cards/p-kamome.webp",
+  "g": "#c8b4a9",
+  "i": "#141414"
+ },
+ "p:常(JOE)@43.003,141.393": {
+  "img": "cards/p-joe.webp",
+  "g": "#382a24",
+  "i": "#fff"
+ },
+ "p:札幌麺屋 美椿@43.093,141.293": {
+  "img": "cards/p-mitsubaki.webp",
+  "g": "#403633",
+  "i": "#fff"
+ },
+ "p:らーめん飛鶏魚@43.073,141.297": {
+  "img": "cards/p-hikeigyo.webp",
+  "g": "#463626",
+  "i": "#fff"
+ },
+ "p:札幌Fuji屋@43.080,141.363": {
+  "img": "cards/p-fujiya.webp",
+  "g": "#2c2727",
+  "i": "#fff"
+ },
+ "p:麺処まるはBEYOND@43.027,141.371": {
+  "img": "cards/p-maruha.webp",
+  "g": "#453628",
+  "i": "#fff"
+ },
+ "p:吉山商店 本店@43.084,141.404": {
+  "img": "cards/p-yoshiyama.webp",
+  "g": "#46352a",
+  "i": "#fff"
+ },
+ "p:銀波露 札幌月寒店@43.032,141.418": {
+  "img": "cards/p-ginparo.webp",
+  "g": "#3d2f1c",
+  "i": "#fff"
+ },
+ "p:俺の空 札幌店@43.100,141.253": {
+  "img": "cards/p-orenosora.webp",
+  "g": "#423729",
+  "i": "#fff"
+ },
+ "m:木蓮": {
+  "img": "cards/p-mokuren.webp",
+  "g": "#423633",
+  "i": "#fff"
+ },
+ "p:天ぷらと蕎麦と。いしおか@43.106,141.355": {
+  "img": "cards/p-ishioka.webp",
+  "g": "#271b11",
+  "i": "#fff"
+ },
+ "p:麺や 春夏揫冬-ShiKi-@43.075,141.271": {
+  "img": "cards/p-shiki.webp",
+  "g": "#d7d5d3",
+  "i": "#141414"
+ },
+ "p:ラーメンマルエス食堂@43.090,141.350": {
+  "img": "cards/p-maruesu.webp",
+  "g": "#41362e",
+  "i": "#fff"
+ },
+ "p:秀峯@43.144,141.362": {
+  "img": "cards/p-shuho.webp",
+  "g": "#3c2a28",
+  "i": "#fff"
+ },
+ "p:麺や楓@43.093,141.265": {
+  "img": "cards/p-kaede.webp",
+  "g": "#3f372d",
+  "i": "#fff"
+ },
+ "m:メディスン麺": {
+  "img": "cards/p-medicine.webp",
+  "g": "#3d3735",
+  "i": "#fff"
+ }
+}

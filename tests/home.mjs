@@ -41,6 +41,9 @@ ok('写しのカードが前1・後ろ2',a.q('#rail .card').length===11&&a.q('#r
 {const c=a.q('#rail .card'),st=i=>[!!c[i].querySelector('.im'),!!c[i].querySelector('.stamp')].join();ok('写真なしはイメージと写真求む',st(1)==='true,true');ok('加工した写真の店は印なし',st(3)==='false,false');ok('投稿だけの店はイメージのみ',st(5)==='true,false');ok('絵がある',c.every(x=>{const s=x.querySelector('img').getAttribute('src');return /cards\/[ab]\.webp/.test(s)||fs.existsSync(path.join(root,s))}));ok('同じ絵が続かない',c.slice(1,-3).every((x,i)=>x.querySelector('img').src!==c[i+2].querySelector('img').src))}
 ok('色に変な値を入れさせない',a.q('#rail .card')[4].getAttribute('style').startsWith('--g:#d9d0c0'));
 ok('点の数',a.q('#homedots circle').length===7,a.q('#homedots circle').length);ok('番号',a.$('homenum').textContent==='1／8',a.$('homenum').textContent);
+{const p=a.$('homepop');await zz(700);ok('点の地図は見えるまで札を出さない',p.hidden);const g=a.$('homedots');g.getBoundingClientRect=()=>({left:0,top:0,width:380,height:304});const c=a.q('#homedots circle')[0],ev=(x,y)=>g.dispatchEvent(new a.w.MouseEvent('click',{bubbles:true,clientX:x,clientY:y}));
+ev(+c.getAttribute('cx')*2+3,(+c.getAttribute('cy')+5)*2);ok('点の近くを押すと店名の札',!p.hidden&&p.textContent.length>1&&!a.$('home').hidden,p.textContent);const nm=p.textContent;p.click();ok('札を押すと店の詳細',a.$('homeshop').open&&a.$('hsn').textContent===nm,a.$('hsn')?.textContent);a.$('homeshop').close();
+ev(2,300);ok('点のない所を押すと地図',a.$('home').hidden);a.w.__home.show();a.$('homemap').click();ok('地図で店を見る',a.$('home').hidden);a.w.__home.show();await zz(260)}
 await zz(4900);ok('4.5秒で次へ',a.$('homenum').textContent==='2／8',a.$('homenum').textContent);
 a.$('homeplay').click();await zz(4900);ok('一時停止',a.$('homenum').textContent==='2／8');
 for(let i=0;i<7;i++){a.$('homenext').click();await zz(260)}ok('最後の次は最初',a.$('homenum').textContent==='1／8'&&a.$('rail').scrollLeft===295);

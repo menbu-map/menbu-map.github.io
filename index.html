@@ -221,7 +221,7 @@ li.menbu{border-left-color:var(--shu)}
 .herebar .hx{font:inherit;background:none;border:0;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--sub)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
-<link rel="stylesheet" href="home.css?v=4">
+<link rel="stylesheet" href="home.css?v=5">
 </head>
 <body>
 <header class="bar">
@@ -281,7 +281,7 @@ li.menbu{border-left-color:var(--shu)}
   </div>
   <div class="low">
     <div class="find"><h2>麺の店を探す</h2><button type="button" class="sb" id="homefind"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>場所・麺・店名</button></div>
-    <button type="button" class="map" id="homemap"><h2>麺部が歩いた札幌</h2><p id="homecount"></p><svg id="homedots" viewBox="0 -5 190 152" role="img" aria-label="札幌の周りの、麺部が行った店の位置"></svg></button>
+    <div class="map" id="homemapbox"><h2>麺部が歩いた札幌</h2><p id="homecount"></p><div class="dm" id="homedm"><svg id="homedots" viewBox="0 -5 190 152" role="img" aria-label="札幌の周りの、麺部が行った店の位置"></svg><span class="hit" id="homehit" aria-hidden="true" hidden></span><button type="button" class="pop" id="homepop" hidden></button></div><button type="button" class="mgo" id="homemap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-5 6.5-8 6.5-11a6.5 6.5 0 1 0-13 0c0 3 2 6 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>地図で店を見る<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
   <nav aria-label="メニュー">
   <button type="button" aria-current="page" id="hometop"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18c0 5-3.6 8.5-9 8.5S3 16 3 11zM8 7.5c0-2 1.5-2 1.5-4M12.5 7.5c0-2 1.5-2 1.5-4"/></svg>ホーム</button>
@@ -1697,6 +1697,6 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   setTimeout(apply,6000);
 })();
 </script>
-<script src="home.js?v=3"></script>
+<script src="home.js?v=4"></script>
 </body>
 </html>
