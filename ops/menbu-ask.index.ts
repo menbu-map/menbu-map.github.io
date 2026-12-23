@@ -456,6 +456,30 @@ async function topShops(){
   TOP_CACHE=countShops(await a.json(),await b.json(),joinNames(await linkedNames())); TOP_AT=Date.now();
   return TOP_CACHE;
 }
+// ===== 初開拓（黒い印だった店に、最初に写真を載せた人） =====
+// 対象は目印が "p:" の店だけ（"m:" は LINE で上がった店で、もとから朱）。店ごとに番号のいちばん小さい写真の人にするので、同時に送られても1人に決まる。
+// 写真を消したときは、次に古い写真の人に移る。同じ名前で場所がほぼ同じ（約300m以内）の店は1軒
+function countFirsts(photos,root){
+  var shops=[], who={}, order=[];
+  photos.slice().sort(function(a,b){ return a.id-b.id; }).forEach(function(x){
+    var t=/^p:(.+)@(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(x.shop_key||""), k0=nameKey(x.name); if(!t||!k0){ return; }
+    var la=Number(t[2]), lo=Number(t[3]), y=shops.find(function(o){ return nameKey(o.name)===nameKey(t[1])&&Math.abs(o.la-la)<0.0031&&Math.abs(o.lo-lo)<0.0041; });
+    if(y){ if(y.key!==x.shop_key&&y.alt.indexOf(x.shop_key)<0){ y.alt.push(x.shop_key); } return; }
+    var k=root(k0), p=who[k]; if(!p){ p=who[k]={name:x.name,keys:{},n:0}; order.push(p); }
+    p.n++; p.keys[k0]=1;
+    shops.push({key:x.shop_key,alt:[],name:t[1],la:la,lo:lo,who:p,url:PHOTO_OWN_RE.test(x.url||"")?x.url:"",day:new Date(Date.parse(x.created_at)+9*3600*1000).toISOString().slice(0,10)});
+  });
+  return {shops:shops.reverse().map(function(s){ s.who=s.who.name; return s; }),people:order.map(function(p){ return {name:p.name,keys:Object.keys(p.keys),n:p.n}; }).sort(function(a,b){ return b.n-a.n; })};
+}
+var PHOTO_OWN_RE=/^https:\/\/uvdodybrxmllldazdtbu\.supabase\.co\/storage\/v1\/object\/public\/menbu-photos\//;
+var HATSU_CACHE=null, HATSU_AT=0;
+async function hatsuList(){
+  if(HATSU_CACHE&&Date.now()-HATSU_AT<60000){ return HATSU_CACHE; }
+  var r=await rest("menbu_photos?select=id,name,shop_key,url,created_at&order=id.asc&limit=5000");
+  if(!r.ok){ throw new Error("hatsu "+r.status); }
+  HATSU_CACHE=countFirsts(await r.json(),joinNames(await linkedNames())); HATSU_AT=Date.now();
+  return HATSU_CACHE;
+}
 async function visitSet(req,origin,body){
   var name=clean(body.name,30), key=clean(body.key,120), on=!!body.on;
   if(!name||!key){ return reply(origin,400,{error:"bad"}); }
@@ -519,6 +543,9 @@ Deno.serve(async function(req){
     }
     if(sp.get("top")){
       try{ return reply(origin,200,{shops:await topShops()}); }catch(e){ console.error("top",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
+    }
+    if(sp.get("hatsu")){
+      try{ return reply(origin,200,await hatsuList()); }catch(e){ console.error("hatsu",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
     }
     if(sp.get("photos")){
       var pk=String(sp.get("key")||"").slice(0,120);

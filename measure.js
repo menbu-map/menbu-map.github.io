@@ -8,7 +8,7 @@
   var GA_ID="G-RDD6SLRWJL";
   var SITE="https://menbu-map.github.io", KEY="menbu_ga", OFF="ga-disable-"+GA_ID;
   // 画面の名前。上にあるものほど手前に出る画面
-  var SCREENS=[["welcome","はじめての案内"],["homelook","写真を大きく見る"],["homeshop","店の詳細"],["shoppanel","SHOP"],["infopanel","このマップについて"],["aipanel","麺AI"],["stamppanel","巡礼"],["eventpanel","予定"],["pointpanel","ポイント"],["pollpanel","日程調整"],["detail","地図の店のカード"],["home","ホーム"]];
+  var SCREENS=[["welcome","はじめての案内"],["homelook","写真を大きく見る"],["homeshop","店の詳細"],["shoppanel","SHOP"],["infopanel","このマップについて"],["aipanel","麺AI"],["hatsuwin","初開拓のお祝い"],["hatsupanel","初開拓"],["stamppanel","巡礼"],["eventpanel","予定"],["pointpanel","ポイント"],["pollpanel","日程調整"],["detail","地図の店のカード"],["home","ホーム"]];
   // 画面として数えるものは、押したボタンとしては二重に数えない
   var SKIP={visit:1,stamps:1,points:1};
   var started=false, now="", timer=0, bar=null, wait=0;
