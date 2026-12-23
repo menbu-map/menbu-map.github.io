@@ -221,10 +221,12 @@ li.menbu{border-left-color:var(--shu)}
 .herebar .hx{font:inherit;background:none;border:0;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--sub)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
+<link rel="stylesheet" href="home.css?v=1">
 </head>
 <body>
 <header class="bar">
   <div class="brand"><svg class="crest sm" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="cc"><circle cx="50" cy="50" r="33"/></clipPath></defs><circle cx="50" cy="50" r="44" fill="none" stroke="#141414" stroke-width="9"/><g clip-path="url(#cc)"><rect width="100" height="100" fill="#141414"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M8 37 q10.5 -9 21 0 t21 0 t21 0 t21 0"/><path d="M8 51 q10.5 -9 21 0 t21 0 t21 0 t21 0"/><path d="M8 65 q10.5 -9 21 0 t21 0 t21 0 t21 0"/></g><g stroke-linecap="round"><path d="M66 10 L45 92" stroke="#141414" stroke-width="8"/><path d="M76 13 L55 95" stroke="#141414" stroke-width="8"/><path d="M66 10 L45 92" stroke="#fff" stroke-width="3.2"/><path d="M76 13 L55 95" stroke="#fff" stroke-width="3.2"/></g></g></svg><span class="bt">麺部</span><span class="bs">MENBU MAP</span></div>
+  <button type="button" id="gohome" class="barbtn" hidden>ホーム</button>
   <button type="button" id="openstamp" class="barbtn stampb" aria-label="巡礼の記録">巡礼 <span id="stampn">0</span></button>
   <button type="button" id="openevent" class="barbtn" aria-label="予定と出欠">予定</button>
   <button type="button" id="openpoints" class="barbtn" aria-label="麺部ポイント">ポイント</button>
@@ -261,6 +263,35 @@ li.menbu{border-left-color:var(--shu)}
   <p id="hpattr" class="gattr" hidden>未開拓の店の情報の一部：Powered by <a href="https://webservice.recruit.co.jp/" target="_blank" rel="noopener">ホットペッパーグルメ Webサービス</a></p>
   </div>
 </section>
+<section id="home" aria-label="ホーム" hidden>
+  <div class="hero" role="group" aria-labelledby="homeh">
+    <svg class="waves" viewBox="0 0 2400 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" id="homewv"></g></svg>
+    <div class="top"><svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#141414" stroke-width="9"/><g clip-path="url(#cc)"><rect width="100" height="100" fill="#141414"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M8 37q10.5-9 21 0t21 0 21 0 21 0"/><path d="M8 51q10.5-9 21 0t21 0 21 0 21 0"/><path d="M8 65q10.5-9 21 0t21 0 21 0 21 0"/></g><g stroke-linecap="round"><path d="M66 10 45 92M76 13 55 95" stroke="#141414" stroke-width="8"/><path d="M66 10 45 92M76 13 55 95" stroke="#fff" stroke-width="3.2"/></g></g></svg><b>麺部</b><button type="button" data-to="openpoints">ポイント</button><button type="button" data-to="openshop">SHOP</button><button type="button" data-to="openinfo" aria-label="このマップについて"><svg width="24" height="24" class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></div>
+    <div class="head"><h1 id="homeh">巡礼の多い店</h1><p>麺部で行った人の多い順</p></div>
+    <div id="homehere"></div>
+    <div class="rail" id="rail" tabindex="0" role="group" aria-roledescription="カルーセル" aria-label="巡礼の多い店のカード"></div>
+    <div class="ctl">
+      <button type="button" class="rb" id="homeplay" aria-label="一時停止"></button>
+      <svg class="men" viewBox="0 0 160 20" aria-hidden="true"><path class="bg"/><path id="men"/></svg>
+      <span class="num" id="homenum"></span>
+      <button type="button" class="rb" id="homeprev" aria-label="前の店"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="rb" id="homenext" aria-label="次の店"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="vh" id="homesay" aria-live="polite"></p>
+  </div>
+  <div class="low">
+    <div class="find"><h2>麺の店を探す</h2><button type="button" class="sb" id="homefind"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>場所・麺・店名</button></div>
+    <button type="button" class="map" id="homemap"><h2>麺部が歩いた札幌</h2><p id="homecount"></p><svg id="homedots" viewBox="0 -5 190 152" role="img" aria-label="札幌の周りの、麺部が行った店の位置"></svg></button>
+  </div>
+  <nav aria-label="メニュー">
+  <button type="button" aria-current="page" id="hometop"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18c0 5-3.6 8.5-9 8.5S3 16 3 11zM8 7.5c0-2 1.5-2 1.5-4M12.5 7.5c0-2 1.5-2 1.5-4"/></svg>ホーム</button>
+  <button type="button" data-to="map"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21c4.5-5 6.5-8 6.5-11a6.5 6.5 0 1 0-13 0c0 3 2 6 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>地図</button>
+  <button type="button" data-to="openstamp"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.300l2.8 2.700L16 9.5"/></svg>巡礼</button>
+  <button type="button" data-to="openevent"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.500h16M8.5 3v4M15.5 3v4"/></svg>予定</button>
+  <button type="button" data-to="aiopen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4.5 4V16H4z"/><path d="M8 10.500q1.3-1.5 2.7 0t2.7 0 2.6 0"/></svg>麺AI</button>
+</nav>
+</section>
+<dialog id="homeshop" aria-labelledby="hsn"></dialog>
 <section id="shoppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
   <div class="phead"><h2 id="shoph">SHOP</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <section id="tshirt" class="ai ts" hidden>
@@ -380,7 +411,7 @@ li.menbu{border-left-color:var(--shu)}
     <p class="en">MENBU MAP</p>
     <p>全国の麺の店を地図で探します。朱色の印は、麺部のLINEに上がった店です。</p>
     <button type="button" id="wgo" class="wgo">現在地から探す</button>
-    <button type="button" id="wskip" class="wskip">地図だけ見る</button>
+    <button type="button" id="wskip" class="wskip">あとで</button>
   </div>
 </div>
   <section class="ai aipanel" id="aipanel" role="dialog" aria-modal="false" aria-labelledby="aih" hidden>
@@ -1336,6 +1367,7 @@ function selectShop(x,fromList){
     pfMsg.textContent="写真を準備しています…"; pfGo.disabled=true; pfData="";
     shrink(f).then(function(d){ pfData=d; pfPrev.src=d; pfPrev.hidden=false; pfGo.disabled=false; pfMsg.textContent="顔が写る写真は控えてください。"; }).catch(function(){ pfPrev.hidden=true; pfMsg.textContent="この写真は読み込めませんでした。別の写真をお試しください。"; });
   });
+  box._photo=function(){ openPhotoForm(true); }; // トップの「写真求む」からも開く
   function openPhotoForm(pick){ pf.hidden=false; loadPhotos(); try{ pf.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} if(pick){ pfFile.click(); } }
   // 「行った」の直後に出す一言。お名前があれば＋1ptと今の合計、なければその場でお名前を入れられる
   box._nudge=function(sent,off){
@@ -1655,5 +1687,6 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   setTimeout(apply,6000);
 })();
 </script>
+<script src="home.js?v=1"></script>
 </body>
 </html>

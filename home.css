@@ -1,0 +1,80 @@
+/* トップ（ホーム）：巡礼の多い店が流れるカード。今の地図の画面の上に重ねて出し、「地図」を押すと消える */
+#home{--w:min(72vw,330px,calc((100svh - 292px)*.6667));--nav:58px;--shu2:#b42a17;position:fixed;inset:0;z-index:1190;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+#home button,#homeshop button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#home :focus-visible{outline:3px solid #fff;outline-offset:3px}
+#home .low :focus-visible,#home nav :focus-visible,#homeshop :focus-visible{outline-color:var(--shu)}
+#home .ic,#homeshop .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#home .herebar{position:relative;margin:0 16px 14px;color:var(--ink)}
+#home .hero{background:var(--shu);color:#fff;position:relative;overflow:hidden;padding-bottom:14px}
+#home .waves{position:absolute;left:0;top:22%;width:2400px;height:300px;color:var(--shu2);will-change:transform;pointer-events:none}
+#home .top{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px}
+#home .crest{width:34px;height:34px;background:#fff;border-radius:50%;padding:1px;flex:none}
+#home .top b{font:400 24px/1 var(--brush);letter-spacing:.06em;margin-right:auto;white-space:nowrap;flex:none}
+#home .top button{height:44px;padding:0 12px;font-size:14px;font-weight:700}
+#home .head{position:relative;padding:4px 16px 14px}
+#home h1{margin:0;font:400 35px/1.15 var(--brush);letter-spacing:.02em}
+#home .head p{margin:4px 0 0;font-size:14px}
+#home .rail{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+#home .rail::-webkit-scrollbar{display:none}
+#home .card{flex:none;width:var(--w);aspect-ratio:2/3;scroll-snap-align:start;scroll-snap-stop:always;position:relative;border-radius:22px;overflow:hidden;background:var(--g);color:var(--i);text-align:left;display:block;isolation:isolate}
+#home .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#home .card .n{position:absolute;left:18px;top:12px;display:flex;align-items:baseline;gap:4px;font-size:15px;font-weight:700}
+#home .card .n b{font:700 44px/1 var(--body);letter-spacing:-.02em}
+#home .la{font-family:var(--body);font-weight:700;font-size:.84em;letter-spacing:-.01em;white-space:nowrap}
+#home .card .t{position:absolute;left:18px;right:18px;bottom:16px}
+#home .card .t strong{display:block;font:400 clamp(23px,7.2vw,29px)/1.2 var(--brush);overflow-wrap:anywhere;text-wrap:balance}
+#home .card .stamp{position:absolute;inset:auto 3.5% 22.5% auto;width:36%;height:auto;object-fit:contain;z-index:auto}
+#homeshop .stamp{position:absolute;right:14px;top:calc(min(38svh,300px) - 92px);width:112px;height:auto}
+#homeshop .act .ph{grid-column:1/-1;border-color:var(--shu);color:var(--shu)}
+#home .card .im{position:absolute;right:16px;top:20px;font-size:13px}
+#home .card .t>span{display:block;font-size:14px;font-weight:500;margin-top:4px}
+#home .ctl{position:relative;display:flex;align-items:center;gap:8px;padding:12px 16px 0}
+#home .rb{width:44px;height:44px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;flex:none}
+#home .rb svg{width:20px;height:20px}
+#home .rb:active{background:#fff;color:var(--shu)}
+#home .men{flex:1;max-width:260px;margin:0 6px;display:block;overflow:visible}
+#home .men path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+#home .men .bg{opacity:.35}
+#home .num{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;min-width:38px;text-align:center;margin-left:auto}
+#home .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#home .find{padding:22px 16px 26px;max-width:720px}
+#home h2{margin:0 0 12px;font:400 25px/1.2 var(--brush)}
+#home .sb{width:100%;height:54px;border-radius:27px;background:#fff;border:1.5px solid var(--sumi);display:flex;align-items:center;gap:12px;padding:0 20px;color:var(--sub);text-align:left}
+#home .sb svg{width:21px;height:21px;color:var(--sumi);flex:none}
+#home .map{display:block;width:100%;background:var(--sumi);color:#fff;text-align:left;padding:24px 0 26px}
+#home .map h2,#home .map p{padding:0 16px}
+#home .map h2{margin:0}
+#home .map p{margin:4px 0 10px;font-size:14px;color:#cfcdc6}
+#home .map svg{display:block;width:100%;max-height:420px}
+#home .map text{fill:#cfcdc6;font:500 7.4px var(--body)}
+#home .about{padding:22px 16px 30px;max-width:720px;font-size:14px;color:var(--sub)}
+#home .about p{margin:0 0 8px}
+@media(min-width:760px){#home .map h2,#home .map p{padding:0 16px}#home .head{padding-top:10px}#home h1{font-size:44px}}
+#home nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#home nav button{height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;line-height:1.2;color:var(--sub)}
+#home nav svg{width:23px;height:23px}
+#home nav [aria-current]{color:var(--shu);font-weight:700}
+#home .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#homeshop{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:90svh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--sumi);overflow:auto}
+#homeshop::backdrop{background:#000a}
+#homeshop[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+#homeshop .pic{height:min(38svh,300px);width:100%;object-fit:cover;object-position:50% 34%;display:block}
+#homeshop .in{padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+#homeshop .in h2{font-size:30px;margin:0;overflow-wrap:anywhere}
+#homeshop .in p{margin:4px 0 0}
+#homeshop .who{font-size:15px;font-weight:700;color:var(--shu)}
+#homeshop .act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+#homeshop .act>*{height:52px;border-radius:12px;font-weight:700;border:1.5px solid var(--sumi);display:grid;place-items:center;color:var(--sumi);text-decoration:none;background:#fff}
+#homeshop .act .go{grid-column:1/-1;background:var(--shu);border-color:var(--shu);color:#fff;font-size:18px}
+#homeshop .act .go[aria-pressed=true]{background:#fff;color:var(--shu)}
+#homeshop .act [aria-pressed=true]:not(.go){background:var(--sumi);color:#fff}
+#homeshop .x{position:sticky;top:10px;float:right;margin:10px 10px -54px 0;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:2}
+#homeshop .x svg{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){#homeshop[open]{animation:none}#homeshop .men path{transition:none!important}}
+#homeshop .x{background:#fff}
+#homeshop .act button,#homeshop .act a{height:52px;border:1.5px solid var(--sumi);background:#fff}
+#homeshop .act .go{background:var(--shu);border-color:var(--shu);color:#fff}
+/* 上の帯に「ホーム」が増えるので、せまい画面では紋だけ残して名前を隠す */
+@media(max-width:460px){.bar.hashome .bt,.bar.hashome .bs{display:none}}

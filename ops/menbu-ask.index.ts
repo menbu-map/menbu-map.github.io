@@ -217,7 +217,7 @@ async function hpNear(key,lat,lon,r,kw){
   return out;
 }
 // ===== 麺部Tシャツの予約（部員向け。支払いは例会で手渡し） =====
-var EV_OK = {poll_make:1,poll_vote:1,poll_decide:1,poll_share:1,visit:1,search:1,card:1,route:1,share_line:1,share_copy:1,share_open:1,zero:1,went:1,want:1,stamps:1,ai:1,points:1,photo:1};
+var EV_OK = {home_card:1,home_map:1,home_photo:1,poll_make:1,poll_vote:1,poll_decide:1,poll_share:1,visit:1,search:1,card:1,route:1,share_line:1,share_copy:1,share_open:1,zero:1,went:1,want:1,stamps:1,ai:1,points:1,photo:1};
 var REPORT_REASONS = ["閉店している","場所がちがう","麺の店ではない","その他"];
 var TS_IP_CAP = 5; // 同じ相手からの予約は1日5件まで
 var PHOTO_IP_CAP = 10; // 同じ相手からの写真投稿は1日10件まで
@@ -404,13 +404,17 @@ async function linkedNames(){
     return rows.map(function(x){ return (x.names||[]).map(nameKey).filter(Boolean); }).filter(function(a){ return a.length>1; });
   }catch(e){ return []; }
 }
+function joinNames(groups){
+  var parent={};
+  function root(k){ while(parent[k]&&parent[k]!==k){ k=parent[k]; } return k; }
+  groups.forEach(function(g){ var a=root(g[0]); parent[a]=a; g.slice(1).forEach(function(k){ var b=root(k); if(b!==a){ parent[b]=a; } }); });
+  return root;
+}
 async function pointsTotals(){
   var r=await rest("menbu_points?select=name,source,ref,points&order=created_at.asc");
   var rows=r.ok?await r.json():[];
   // まとめる先：書き方をそろえた名前（nameKey）を、同じLINEのアカウントの名前ごとに1つにする
-  var parent={};
-  function root(k){ while(parent[k]&&parent[k]!==k){ k=parent[k]; } return k; }
-  (await linkedNames()).forEach(function(g){ var a=root(g[0]); parent[a]=a; g.slice(1).forEach(function(k){ var b=root(k); if(b!==a){ parent[b]=a; } }); });
+  var root=joinNames(await linkedNames());
   // 書き方の違う同じ人は1人にまとめ、同じ記録（同じ店の「行った」など）は1回だけ数える。表示は最初に使った書き方
   var m={}, shown={}, seen={}, keys={};
   rows.forEach(function(x){
@@ -422,6 +426,33 @@ async function pointsTotals(){
     m[k]+=Number(x.points)||0;
   });
   return Object.keys(m).map(function(k){ return {name:shown[k],key:k,keys:Object.keys(keys[k]),points:m[k]}; }).sort(function(a,b){ return b.points-a.points; }).slice(0,50);
+}
+// ===== 巡礼の多い店（トップの流れるカード用。店ごとに「行った人の数」を数える。名前は返さない） =====
+// 「行った」を押した人と、その店の写真を投稿した人を合わせ、同じ人は1人と数える
+function countShops(visits,photos,root){
+  var m={}, has={};
+  function add(key,name,at){
+    var k0=nameKey(name); if(!k0||!key){ return; }
+    var o=m[key]||(m[key]={key:key,who:{},at:""}); o.who[root(k0)]=1; if(String(at||"")>o.at){ o.at=String(at||""); }
+  }
+  visits.forEach(function(x){ add(x.ref,x.name,x.created_at); });
+  photos.forEach(function(x){ has[x.shop_key]=1; add(x.shop_key,x.name,x.created_at); });
+  // 同じ名前で場所がほぼ同じ（約300m以内）の店は、地図の取り方の違いで目印が分かれただけなので1軒にまとめる
+  var list=Object.keys(m).sort().map(function(k){ var t=/^p:(.+)@(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(k), o=m[k]; return {key:k,name:t?t[1]:k.replace(/^m:/,""),la:t?Number(t[2]):null,lo:t?Number(t[3]):null,who:o.who,at:o.at}; }), out=[];
+  list.forEach(function(x){
+    var y=x.la==null?null:out.find(function(o){ return o.la!=null&&nameKey(o.name)===nameKey(x.name)&&Math.abs(o.la-x.la)<0.0031&&Math.abs(o.lo-x.lo)<0.0041; });
+    if(y){ Object.assign(y.who,x.who); if(x.at>y.at){ y.at=x.at; } y.alt.push(x.key); } else { x.alt=[]; out.push(x); }
+  });
+  return out.map(function(x){ return {key:x.key,alt:x.alt,name:x.name,la:x.la,lo:x.lo,n:Object.keys(x.who).length,ph:[x.key].concat(x.alt).some(function(k){ return has[k]===1; })?1:0,day:x.at.slice(0,10)}; })
+    .sort(function(a,b){ return b.n-a.n||(a.day<b.day?1:a.day>b.day?-1:0)||(a.key<b.key?-1:1); });
+}
+var TOP_CACHE=null, TOP_AT=0;
+async function topShops(){
+  if(TOP_CACHE&&Date.now()-TOP_AT<60000){ return TOP_CACHE; }
+  var a=await rest("menbu_points?source=eq.visit&select=name,ref,created_at&order=id.desc&limit=5000"), b=await rest("menbu_photos?select=name,shop_key,created_at&order=id.desc&limit=5000");
+  if(!a.ok||!b.ok){ throw new Error("top "+a.status+" "+b.status); }
+  TOP_CACHE=countShops(await a.json(),await b.json(),joinNames(await linkedNames())); TOP_AT=Date.now();
+  return TOP_CACHE;
 }
 async function visitSet(req,origin,body){
   var name=clean(body.name,30), key=clean(body.key,120), on=!!body.on;
@@ -483,6 +514,9 @@ Deno.serve(async function(req){
     }
     if(sp.get("points")){
       try{ return reply(origin,200,{points:await pointsTotals()}); }catch(e){ console.error("points",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
+    }
+    if(sp.get("top")){
+      try{ return reply(origin,200,{shops:await topShops()}); }catch(e){ console.error("top",String((e&&e.message)||e)); return reply(origin,502,{error:"upstream"}); }
     }
     if(sp.get("photos")){
       var pk=String(sp.get("key")||"").slice(0,120);
