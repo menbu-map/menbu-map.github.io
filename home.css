@@ -30,7 +30,7 @@
 #home .rb{width:44px;height:44px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;flex:none}
 #home .rb svg{width:20px;height:20px}
 #home .rb:active{background:#fff;color:var(--shu)}
-#home .men{flex:1;max-width:260px;margin:0 6px;display:block;overflow:visible}
+#home .men{flex:1;min-width:0;max-width:260px;margin:0 6px;display:block;overflow:visible}
 #home .men path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
 #home .men .bg{opacity:.35}
 #home .num{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;min-width:38px;text-align:center;margin-left:auto}
