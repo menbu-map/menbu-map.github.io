@@ -1,0 +1,77 @@
+/* ランキングの名前から開くプロフィール。色と筆文字はホームと同じ */
+#pointlist li.go{padding:0;border-left-width:1px;display:block}
+.pkgo{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:60px;padding:6px 12px 6px 10px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer}
+#pointlist .pkrank{width:2.2em;white-space:nowrap}
+.pface{position:relative;flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden}
+.pface img,#profdlg .pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* 写真のない人は、お名前の最初の1文字 */
+.pno{position:absolute;inset:0;background:#141414;color:#fff;display:grid;place-items:center;overflow:hidden;font:400 26px/1 var(--brush)}
+.pno svg{position:absolute;left:0;bottom:0;width:100%;height:46%;stroke:var(--shu);stroke-width:7;fill:none;stroke-linecap:round}
+.pno span{position:relative;margin-top:-12%}
+.pic .pno{font-size:min(34vw,150px)}
+
+#profdlg{--shu2:#b42a17;border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;height:96svh;max-height:96svh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--sumi);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#profdlg::backdrop{background:#000a}
+#profdlg[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+#profdlg button,#profdlg input{font:inherit;color:inherit}
+#profdlg button{background:none;border:0;padding:0;cursor:pointer}
+#profdlg p,#profdlg h2,#profdlg h3,#profdlg dl,#profdlg dd{margin:0}
+#profdlg [hidden]{display:none!important}
+#profdlg :focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+#profdlg .hero :focus-visible{outline-color:#fff}
+#profdlg .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#profdlg .x{width:44px;height:44px;flex:none;display:grid;place-items:center}
+#profdlg .x svg{width:24px;height:24px}
+#profdlg .btn{height:50px;padding:0 20px;border-radius:25px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 1.5px var(--sumi);background:#fff;color:var(--sumi)}
+#profdlg .btn.go{background:var(--shu);color:#fff;box-shadow:none}
+#profdlg .btn:disabled{opacity:.5;cursor:default}
+#profdlg .btn svg{width:20px;height:20px}
+#profdlg .sm{font-size:14px;color:var(--sub)}
+#profdlg .hero{position:relative;overflow:hidden;padding:0 16px 46px;background:var(--shu);color:#fff}
+#profdlg .hero>*{position:relative}
+#profdlg .hero .wv{position:absolute;left:0;top:92px;width:1100px;height:330px;stroke:var(--shu2);stroke-width:15;fill:none;stroke-linecap:round}
+#profdlg header{display:flex;align-items:center;margin:0 -8px 0 0;height:58px}
+#profdlg header p{flex:1;font-weight:700}
+#profdlg .hero h2{font:400 clamp(30px,9.6vw,44px)/1.18 var(--brush);overflow-wrap:anywhere;text-wrap:balance;margin:2px 0 16px}
+#profdlg .la{font-family:var(--body);font-weight:700;font-size:.86em;letter-spacing:-.01em}
+#profdlg .two{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:18px;align-items:end}
+#profdlg .pic{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:#0002}
+#profdlg .hero dl{display:grid;gap:8px}
+#profdlg .hero dl div{border-top:2px solid #fff;padding-top:5px}
+#profdlg .hero dt{font-size:14px;font-weight:500}
+#profdlg .hero dd{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;min-height:1.1em}
+#profdlg .hero dd small{font-size:15px;margin-left:2px;letter-spacing:0}
+#profdlg .hero dl div:first-child dd{font-size:38px}
+#profdlg .hero .btn{margin-top:18px;width:100%;box-shadow:none}
+#profdlg .hero .hint{margin-top:16px;font-size:14px}
+#profdlg .hero .hint a{color:inherit;font-weight:700}
+#profdlg .pbody{position:relative;background:var(--bg);padding:14px 16px calc(40px + env(safe-area-inset-bottom));margin-top:-22px;min-height:40svh}
+#profdlg .pbody::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16'%3E%3Cpath d='M0 9q11-12 22 0t22 0v8H0z' fill='%23f6f5f1'/%3E%3C/svg%3E")}
+#profdlg .qa div{padding:14px 0 15px;border-bottom:1px solid var(--line)}
+#profdlg .qa dt{color:var(--shu);font-weight:700;font-size:14px}
+#profdlg .qa dd{font-size:20px;font-weight:700;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+#profdlg h3{font:400 24px/1.3 var(--brush);margin:28px 0 12px}
+#profdlg .rail{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px;scroll-padding-left:16px;scroll-snap-type:x proximity;scrollbar-width:none}
+#profdlg .rail::-webkit-scrollbar{display:none}
+#profdlg .rail figure{flex:none;width:148px;margin:0;scroll-snap-align:start}
+#profdlg .rail img{width:148px;height:180px;object-fit:cover;border-radius:16px;display:block;background:#ddd}
+#profdlg .rail figcaption{font-size:14px;font-weight:700;margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+#profdlg .empty{padding:18px 0 4px}
+#profdlg .tell{margin-top:30px;font-size:14px}
+#profdlg .tell>button{min-height:44px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+#profdlg .ask{background:#fff;border:1.5px solid var(--sumi);border-radius:14px;padding:14px}
+#profdlg .ask div{display:flex;gap:8px;margin-top:12px}#profdlg .ask .btn{height:46px;flex:1;padding:0 10px}
+/* 編集 */
+#profdlg .pedit{padding:0 16px}
+#profdlg .pedit header h2{flex:1;font:400 27px/1.2 var(--brush)}
+#profdlg .crop{width:min(68%,260px);margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#profdlg .crop canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#profdlg .zoom{display:grid;grid-template-columns:70px 1fr;align-items:center;font-size:14px;font-weight:700;width:min(100%,340px);margin:8px auto 0}
+#profdlg .zoom input{width:100%;height:44px;accent-color:var(--shu)}
+#profdlg .pb{display:flex;gap:8px;margin:12px 0 10px;justify-content:center;flex-wrap:wrap}
+#profdlg .msg{font-size:14px;font-weight:700;text-align:center;min-height:1.6em}
+#profdlg label.f{display:block;margin-top:16px;font-size:14px;font-weight:700;color:var(--shu)}
+#profdlg label.f input{display:block;width:100%;height:50px;margin-top:4px;padding:0 14px;border:1.5px solid var(--sumi);border-radius:12px;background:#fff;color:var(--sumi);font-size:17px;font-weight:500}
+#profdlg .psave{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:24px -16px 0;padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+#profdlg .psave .btn{display:flex;width:100%}
+@media(prefers-reduced-motion:reduce){#profdlg[open]{animation:none}}
