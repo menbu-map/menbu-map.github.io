@@ -92,6 +92,8 @@ async function devKey(d){
 // LINEミニアプリのIDトークンをLINEに確かめ、利用者のID（sub）を元に戻せない値にしてから残す。
 // IDそのもの・トークンは保存しない。ページから来たIDは信じず、必ずLINEの確認を通す。
 var LINE_CHANNEL_ID = Deno.env.get("LINE_CHANNEL_ID") ?? "2013339182";
+// グループで使っている今の入口（LINEログインのチャネル）。ここで openid を足すと、IDトークンが出るようになる
+var LINE_LOGIN_CHANNEL_ID = Deno.env.get("LINE_LOGIN_CHANNEL_ID") ?? "2013338562";
 async function lineKey(sub){
   var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("line|"+sub+"|"+SERVICE_KEY.slice(-16)));
   return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
@@ -99,9 +101,13 @@ async function lineKey(sub){
 async function lineLink(req,origin,body){
   var tok=String((body&&body.idToken)||"");
   if(!tok||tok.length>4096){ return reply(origin,400,{error:"bad"}); }
-  var vr=await fetch("https://api.line.me/oauth2/v2.1/verify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id_token:tok,client_id:LINE_CHANNEL_ID}).toString()});
-  if(!vr.ok){ return reply(origin,401,{error:"token"}); }
-  var v=await vr.json();
+  // ミニアプリと今の入口のどちらのトークンも受ける。どちらのチャネルで出たものかはLINEが確かめる
+  var v=null, ids=[LINE_CHANNEL_ID,LINE_LOGIN_CHANNEL_ID];
+  for(var ci=0;ci<ids.length&&!v;ci++){
+    var vr=await fetch("https://api.line.me/oauth2/v2.1/verify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id_token:tok,client_id:ids[ci]}).toString()});
+    if(vr.ok){ v=await vr.json(); }
+  }
+  if(!v){ return reply(origin,401,{error:"token"}); }
   var sub=String((v&&v.sub)||"");
   if(!/^U[0-9a-f]{32}$/.test(sub)){ return reply(origin,401,{error:"token"}); }
   var d=String((body&&body.dev)||"");
@@ -390,18 +396,32 @@ async function pointRevoke(name,source,ref){
     for(var i=0;i<rows.length;i++){ var n=rows[i].name; if(nameKey(n)===k&&!seen[n]){ seen[n]=1; await rest("menbu_points?name=eq."+encodeURIComponent(n)+"&source=eq."+encodeURIComponent(source)+"&ref=eq."+encodeURIComponent(ref),{method:"DELETE"}); } }
   }catch(e){}
 }
+// 同じLINEのアカウントで使われた名前どうしを、同じ人としてつなぐ（名前そのものが違っても1人になる）
+async function linkedNames(){
+  try{
+    var r=await rest("menbu_line_links?select=names");
+    var rows=r.ok?await r.json():[];
+    return rows.map(function(x){ return (x.names||[]).map(nameKey).filter(Boolean); }).filter(function(a){ return a.length>1; });
+  }catch(e){ return []; }
+}
 async function pointsTotals(){
   var r=await rest("menbu_points?select=name,source,ref,points&order=created_at.asc");
   var rows=r.ok?await r.json():[];
+  // まとめる先：書き方をそろえた名前（nameKey）を、同じLINEのアカウントの名前ごとに1つにする
+  var parent={};
+  function root(k){ while(parent[k]&&parent[k]!==k){ k=parent[k]; } return k; }
+  (await linkedNames()).forEach(function(g){ var a=root(g[0]); parent[a]=a; g.slice(1).forEach(function(k){ var b=root(k); if(b!==a){ parent[b]=a; } }); });
   // 書き方の違う同じ人は1人にまとめ、同じ記録（同じ店の「行った」など）は1回だけ数える。表示は最初に使った書き方
-  var m={}, shown={}, seen={};
+  var m={}, shown={}, seen={}, keys={};
   rows.forEach(function(x){
-    var k=nameKey(x.name); if(!k){ return; }
-    if(!(k in shown)){ shown[k]=x.name; m[k]=0; }
+    var k0=nameKey(x.name); if(!k0){ return; }
+    var k=root(k0);
+    if(!(k in shown)){ shown[k]=x.name; m[k]=0; keys[k]={}; }
+    keys[k][k0]=1;
     var once=k+"|"+x.source+"|"+x.ref; if(seen[once]){ return; } seen[once]=1;
     m[k]+=Number(x.points)||0;
   });
-  return Object.keys(m).map(function(k){ return {name:shown[k],key:k,points:m[k]}; }).sort(function(a,b){ return b.points-a.points; }).slice(0,50);
+  return Object.keys(m).map(function(k){ return {name:shown[k],key:k,keys:Object.keys(keys[k]),points:m[k]}; }).sort(function(a,b){ return b.points-a.points; }).slice(0,50);
 }
 async function visitSet(req,origin,body){
   var name=clean(body.name,30), key=clean(body.key,120), on=!!body.on;
