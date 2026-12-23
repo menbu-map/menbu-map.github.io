@@ -8,10 +8,10 @@
   var GA_ID="G-RDD6SLRWJL";
   var SITE="https://menbu-map.github.io", KEY="menbu_ga", OFF="ga-disable-"+GA_ID;
   // 画面の名前。上にあるものほど手前に出る画面
-  var SCREENS=[["welcome","はじめての案内"],["homelook","写真を大きく見る"],["homeshop","店の詳細"],["shoppanel","SHOP"],["infopanel","このマップについて"],["aipanel","麺AI"],["stamppanel","巡礼"],["eventpanel","予定"],["pointpanel","ポイント"],["pollpanel","日程調整"],["detail","地図の店のカード"],["home","ホーム"]];
+  var SCREENS=[["welcome","はじめての案内"],["homelook","写真を大きく見る"],["homeshop","店の詳細"],["profdlg","プロフィール"],["shoppanel","SHOP"],["infopanel","このマップについて"],["aipanel","麺AI"],["stamppanel","巡礼"],["eventpanel","予定"],["pointpanel","ポイント"],["pollpanel","日程調整"],["detail","地図の店のカード"],["home","ホーム"]];
   // 画面として数えるものは、押したボタンとしては二重に数えない
   var SKIP={visit:1,stamps:1,points:1};
-  var started=false, now="", timer=0, bar=null;
+  var started=false, now="", timer=0, bar=null, wait=0;
   function $(id){ return document.getElementById(id); }
   function quiet(f){ return function(){ try{ return f.apply(this,arguments); }catch(e){} }; }
   function answer(){ try{ return localStorage.getItem(KEY)||""; }catch(e){ return "0"; } } // 答えを覚えられないブラウザでは数えない
@@ -21,8 +21,6 @@
   var kind=typeof LIFF_KIND==="string"?LIFF_KIND:"";
   var inLine=!!kind||/ Line\//i.test(navigator.userAgent)||/[?&]liff\.state=/.test(location.search);
   var ENTRY=kind==="mini"?["miniapp","公開のミニアプリ"]:inLine?["line","LINE（今の入口）"]:["web","ふつうのブラウザ"];
-  // 直しの確認中：確認用のアドレス（?gacheck=…）で開いたときだけ動かす。ほかの人には帯も出さず、何も送らない
-  if(!/[?&]gacheck=/.test(location.search)){ return; }
   if(!GA_ID||location.origin!==SITE||kind==="dev"||kind==="review"){ return; }
 
   function gtag(){ window.dataLayer.push(arguments); }
@@ -30,12 +28,20 @@
     for(var i=0;i<SCREENS.length;i++){ var n=$(SCREENS[i][0]); if(n&&(n.tagName==="DIALOG"?n.open:!n.hidden)){ return SCREENS[i]; } }
     return ["map","地図"];
   }
+  // どの記録にも、いまの画面と入口を必ず付ける（Google側の設定に頼らず、本物のURLが入らないようにする）
+  function where(){
+    for(var i=0,t="地図";i<SCREENS.length;i++){ if(SCREENS[i][0]===now){ t=SCREENS[i][1]; } }
+    return {page_location:SITE+"/"+now,page_title:now?t:"麺部マップ",page_referrer:SITE+"/",content_group:ENTRY[1]};
+  }
   // 画面が変わったら1回送る。アドレスは本物のURLではなく、画面の名前だけでつくる
   var see=quiet(function(){
     if(!started||answer()!=="1"){ return; }
-    var s=screenNow(); if(s[0]===now){ return; } now=s[0];
-    gtag("set",{page_location:SITE+"/"+s[0],page_title:s[1]});
-    gtag("event","page_view",{page_location:SITE+"/"+s[0],page_title:s[1]});
+    var s=screenNow(); if(s[0]===now){ return; }
+    // 開いてすぐは、ホームが出る前の地図が見えているだけのことがある。最大5秒ほど待ってから地図と数える
+    if(!now&&s[0]==="map"&&wait<5){ wait++; later(1000); return; }
+    now=s[0];
+    gtag("set",where());
+    gtag("event","page_view",where());
   });
   function later(ms){ clearTimeout(timer); timer=setTimeout(see,ms); }
 
@@ -74,7 +80,7 @@
   // 押したボタンの種類。index.html と home.js の track() に相乗りする（種類の名前だけで、中身は渡さない）
   if(typeof window.track==="function"){
     var base=window.track;
-    window.track=function(ev){ base.apply(this,arguments); quiet(function(){ if(started&&answer()==="1"&&!SKIP[ev]&&/^[a-z_]{1,30}$/.test(ev)){ gtag("event",ev); } })(); };
+    window.track=function(ev){ base.apply(this,arguments); quiet(function(){ if(started&&answer()==="1"&&!SKIP[ev]&&/^[a-z_]{1,30}$/.test(ev)){ gtag("event",ev,where()); } })(); };
   }
 
   // ---- 確認の帯と、あとから変えるボタン ----
