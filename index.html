@@ -221,7 +221,7 @@ li.menbu{border-left-color:var(--shu)}
 .herebar .hx{font:inherit;background:none;border:0;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--sub)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
-<link rel="stylesheet" href="home.css?v=1">
+<link rel="stylesheet" href="home.css?v=3">
 </head>
 <body>
 <header class="bar">
@@ -292,6 +292,7 @@ li.menbu{border-left-color:var(--shu)}
 </nav>
 </section>
 <dialog id="homeshop" aria-labelledby="hsn"></dialog>
+<dialog id="homelook" aria-label="写真"></dialog>
 <section id="shoppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
   <div class="phead"><h2 id="shoph">SHOP</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <section id="tshirt" class="ai ts" hidden>
@@ -1314,6 +1315,7 @@ function selectShop(x,fromList){
   if(isM&&MENBU[x.mi][1]){ box.appendChild(el("p","note","麺部のメモ："+MENBU[x.mi][1])); }
   var acts=el("div","acts");
   var a=el("a","primary","経路"); a.href="https://www.google.com/maps/dir/?api=1&destination="+x.lat+","+x.lon; a.target="_blank"; a.rel="noopener"; a.addEventListener("click",function(){ track("route"); }); acts.appendChild(a);
+  if(window.__openShop){ var bg=el("button",null,"写真と口コミを大きく見る"); bg.type="button"; bg.addEventListener("click",function(){ window.__openShop(x); }); acts.appendChild(bg); }
   acts.appendChild(stampBtn(x,"went","行った")); acts.appendChild(stampBtn(x,"want","行きたい"));
   if(M.kind!=="google"){ var g=el("a",null,"口コミ・写真（Googleマップ）"); g.href=gq; g.target="_blank"; g.rel="noopener"; acts.appendChild(g); }
   var back=el("button",null,"一覧に戻る"); back.type="button"; back.addEventListener("click",function(){ closeDetail(); }); acts.appendChild(back);
@@ -1456,6 +1458,22 @@ function selectShop(x,fromList){
   setSheet(M.kind==="google"?"half":"peekcard");
   if(M.kind==="google"){ showDetail(x,gq); }
 }
+// Googleの店の情報を1軒分だけ読む（地図のカードとホームの店の詳細で同じ結果を使い回す）。reviews を読む時点で料金の段はいちばん上なので、営業時間と価格帯を足しても段は変わらない
+function placeOf(x){
+  var ck=x.name+"|"+x.lat.toFixed(4)+","+x.lon.toFixed(4);
+  if(!DCACHE[ck]){
+    DCACHE[ck]=google.maps.importLibrary("places").then(function(lib){
+      return lib.Place.searchByText({
+        textQuery:x.name+((x.mi>=0&&AREA_TXT[x.mi])?" "+AREA_TXT[x.mi]:""),
+        fields:["displayName","formattedAddress","location","rating","userRatingCount","reviews","photos","googleMapsURI","regularOpeningHours","priceLevel"],
+        locationBias:{center:{lat:x.lat,lng:x.lon},radius:500},
+        maxResultCount:1, language:"ja", region:"jp"
+      });
+    }).then(function(r){ return (r&&r.places&&r.places[0])||"none"; });
+    DCACHE[ck].catch(function(){ delete DCACHE[ck]; });
+  }
+  return DCACHE[ck];
+}
 function showDetail(x,gq){
   var box=document.getElementById("dg");
   if(!box){ return; }
@@ -1466,16 +1484,7 @@ function showDetail(x,gq){
     box.textContent=""; box.appendChild(el("p","dwho",msg));
     var a=el("a",null,"Googleマップで探す"); a.href=gq; a.target="_blank"; a.rel="noopener"; box.appendChild(a);
   }
-  var ck=x.name+"|"+x.lat.toFixed(4)+","+x.lon.toFixed(4);
-  var job=DCACHE[ck]?Promise.resolve(DCACHE[ck]):google.maps.importLibrary("places").then(function(lib){
-    return lib.Place.searchByText({
-      textQuery:x.name+((x.mi>=0&&AREA_TXT[x.mi])?" "+AREA_TXT[x.mi]:""),
-      fields:["displayName","formattedAddress","location","rating","userRatingCount","reviews","photos","googleMapsURI"],
-      locationBias:{center:{lat:x.lat,lng:x.lon},radius:500},
-      maxResultCount:1, language:"ja", region:"jp"
-    });
-  }).then(function(r){ var p=(r&&r.places&&r.places[0])||null; DCACHE[ck]=p||"none"; return DCACHE[ck]; });
-  job.then(function(p){
+  placeOf(x).then(function(p){
     if(p==="none"||!p){ fail("Googleマップでこの店が見つかりませんでした。"); return; }
     if(selected!==x||!document.getElementById("dg")){ return; }
     box.textContent="";
@@ -1512,7 +1521,7 @@ function showDetail(x,gq){
     var a=el("a",null,"Googleマップで全部見る"); a.href=p.googleMapsURI||gq; a.target="_blank"; a.rel="noopener"; foot.appendChild(a);
     foot.appendChild(el("span","gmark","Google Maps"));
     box.appendChild(foot);
-  }).catch(function(){ delete DCACHE[ck]; fail("口コミと写真を表示できませんでした。今日の表示回数の上限に達したかもしれません。Googleマップで直接見られます。"); });
+  }).catch(function(){ fail("口コミと写真を表示できませんでした。今日の表示回数の上限に達したかもしれません。Googleマップで直接見られます。"); });
 }
 function redraw(){
   if(last){ M.me(last.lat,last.lon,lastR,last.showMe,true); }
@@ -1688,6 +1697,6 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   setTimeout(apply,6000);
 })();
 </script>
-<script src="home.js?v=1"></script>
+<script src="home.js?v=3"></script>
 </body>
 </html>
