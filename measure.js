@@ -5,7 +5,7 @@
 //   お名前、LINEのID、店の名前、検索した言葉、ひとこと、写真、現在地、URLの後ろの部分（?… や #…）は渡さない。
 // ・GA_ID が空のあいだは何もしない（確認の帯も出さない）。ここで失敗しても地図は動く。
 (function(){
-  var GA_ID="";
+  var GA_ID="G-RDD6SLRWJL";
   var SITE="https://menbu-map.github.io", KEY="menbu_ga", OFF="ga-disable-"+GA_ID;
   // 画面の名前。上にあるものほど手前に出る画面
   var SCREENS=[["welcome","はじめての案内"],["homelook","写真を大きく見る"],["homeshop","店の詳細"],["shoppanel","SHOP"],["infopanel","このマップについて"],["aipanel","麺AI"],["stamppanel","巡礼"],["eventpanel","予定"],["pointpanel","ポイント"],["pollpanel","日程調整"],["detail","地図の店のカード"],["home","ホーム"]];
@@ -21,6 +21,8 @@
   var kind=typeof LIFF_KIND==="string"?LIFF_KIND:"";
   var inLine=!!kind||/ Line\//i.test(navigator.userAgent)||/[?&]liff\.state=/.test(location.search);
   var ENTRY=kind==="mini"?["miniapp","公開のミニアプリ"]:inLine?["line","LINE（今の入口）"]:["web","ふつうのブラウザ"];
+  // 直しの確認中：確認用のアドレス（?gacheck=…）で開いたときだけ動かす。ほかの人には帯も出さず、何も送らない
+  if(!/[?&]gacheck=/.test(location.search)){ return; }
   if(!GA_ID||location.origin!==SITE||kind==="dev"||kind==="review"){ return; }
 
   function gtag(){ window.dataLayer.push(arguments); }
