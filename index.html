@@ -221,10 +221,12 @@ li.menbu{border-left-color:var(--shu)}
 .herebar .hx{font:inherit;background:none;border:0;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--sub)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
+<link rel="stylesheet" href="home.css?v=3">
 </head>
 <body>
 <header class="bar">
   <div class="brand"><svg class="crest sm" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="cc"><circle cx="50" cy="50" r="33"/></clipPath></defs><circle cx="50" cy="50" r="44" fill="none" stroke="#141414" stroke-width="9"/><g clip-path="url(#cc)"><rect width="100" height="100" fill="#141414"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M8 37 q10.5 -9 21 0 t21 0 t21 0 t21 0"/><path d="M8 51 q10.5 -9 21 0 t21 0 t21 0 t21 0"/><path d="M8 65 q10.5 -9 21 0 t21 0 t21 0 t21 0"/></g><g stroke-linecap="round"><path d="M66 10 L45 92" stroke="#141414" stroke-width="8"/><path d="M76 13 L55 95" stroke="#141414" stroke-width="8"/><path d="M66 10 L45 92" stroke="#fff" stroke-width="3.2"/><path d="M76 13 L55 95" stroke="#fff" stroke-width="3.2"/></g></g></svg><span class="bt">麺部</span><span class="bs">MENBU MAP</span></div>
+  <button type="button" id="gohome" class="barbtn" hidden>ホーム</button>
   <button type="button" id="openstamp" class="barbtn stampb" aria-label="巡礼の記録">巡礼 <span id="stampn">0</span></button>
   <button type="button" id="openevent" class="barbtn" aria-label="予定と出欠">予定</button>
   <button type="button" id="openpoints" class="barbtn" aria-label="麺部ポイント">ポイント</button>
@@ -261,6 +263,36 @@ li.menbu{border-left-color:var(--shu)}
   <p id="hpattr" class="gattr" hidden>未開拓の店の情報の一部：Powered by <a href="https://webservice.recruit.co.jp/" target="_blank" rel="noopener">ホットペッパーグルメ Webサービス</a></p>
   </div>
 </section>
+<section id="home" aria-label="ホーム" hidden>
+  <div class="hero" role="group" aria-labelledby="homeh">
+    <svg class="waves" viewBox="0 0 2400 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" id="homewv"></g></svg>
+    <div class="top"><svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#141414" stroke-width="9"/><g clip-path="url(#cc)"><rect width="100" height="100" fill="#141414"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M8 37q10.5-9 21 0t21 0 21 0 21 0"/><path d="M8 51q10.5-9 21 0t21 0 21 0 21 0"/><path d="M8 65q10.5-9 21 0t21 0 21 0 21 0"/></g><g stroke-linecap="round"><path d="M66 10 45 92M76 13 55 95" stroke="#141414" stroke-width="8"/><path d="M66 10 45 92M76 13 55 95" stroke="#fff" stroke-width="3.2"/></g></g></svg><b>麺部</b><button type="button" data-to="openpoints">ポイント</button><button type="button" data-to="openshop">SHOP</button><button type="button" data-to="openinfo" aria-label="このマップについて"><svg width="24" height="24" class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></div>
+    <div class="head"><h1 id="homeh">巡礼の多い店</h1><p>麺部で行った人の多い順</p></div>
+    <div id="homehere"></div>
+    <div class="rail" id="rail" tabindex="0" role="group" aria-roledescription="カルーセル" aria-label="巡礼の多い店のカード"></div>
+    <div class="ctl">
+      <button type="button" class="rb" id="homeplay" aria-label="一時停止"></button>
+      <svg class="men" viewBox="0 0 160 20" aria-hidden="true"><path class="bg"/><path id="men"/></svg>
+      <span class="num" id="homenum"></span>
+      <button type="button" class="rb" id="homeprev" aria-label="前の店"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="rb" id="homenext" aria-label="次の店"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="vh" id="homesay" aria-live="polite"></p>
+  </div>
+  <div class="low">
+    <div class="find"><h2>麺の店を探す</h2><button type="button" class="sb" id="homefind"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>場所・麺・店名</button></div>
+    <button type="button" class="map" id="homemap"><h2>麺部が歩いた札幌</h2><p id="homecount"></p><svg id="homedots" viewBox="0 -5 190 152" role="img" aria-label="札幌の周りの、麺部が行った店の位置"></svg></button>
+  </div>
+  <nav aria-label="メニュー">
+  <button type="button" aria-current="page" id="hometop"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18c0 5-3.6 8.5-9 8.5S3 16 3 11zM8 7.5c0-2 1.5-2 1.5-4M12.5 7.5c0-2 1.5-2 1.5-4"/></svg>ホーム</button>
+  <button type="button" data-to="map"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21c4.5-5 6.5-8 6.5-11a6.5 6.5 0 1 0-13 0c0 3 2 6 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>地図</button>
+  <button type="button" data-to="openstamp"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.300l2.8 2.700L16 9.5"/></svg>巡礼</button>
+  <button type="button" data-to="openevent"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.500h16M8.5 3v4M15.5 3v4"/></svg>予定</button>
+  <button type="button" data-to="aiopen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4.5 4V16H4z"/><path d="M8 10.500q1.3-1.5 2.7 0t2.7 0 2.6 0"/></svg>麺AI</button>
+</nav>
+</section>
+<dialog id="homeshop" aria-labelledby="hsn"></dialog>
+<dialog id="homelook" aria-label="写真"></dialog>
 <section id="shoppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
   <div class="phead"><h2 id="shoph">SHOP</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <section id="tshirt" class="ai ts" hidden>
@@ -366,7 +398,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>LINEのアプリから開いたときは、お名前が空いていればLINEの表示名を入れます。LINEからはほかの情報を受け取りません。お名前は「巡礼」の画面で変えられます。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
       <li>「日程調整」で回答に入れた名前と○△×は保存します。画面に出るのは候補日ごとの人数だけです。幹事が麺AIに候補日の案を頼んだ文章は、案を作るためにAnthropic社に送り、保存しません。</li>
-      <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。</li>
+      <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。写真は明るさや背景を整えて、トップのカードにも使うことがあります。外してほしいときはお知らせください。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
       <li>地図の表示と店の検索のため、Google・ホットペッパー・OpenStreetMap・国土地理院の各サービスに通信します。</li>
     </ul>
@@ -380,7 +412,7 @@ li.menbu{border-left-color:var(--shu)}
     <p class="en">MENBU MAP</p>
     <p>全国の麺の店を地図で探します。朱色の印は、麺部のLINEに上がった店です。</p>
     <button type="button" id="wgo" class="wgo">現在地から探す</button>
-    <button type="button" id="wskip" class="wskip">地図だけ見る</button>
+    <button type="button" id="wskip" class="wskip">あとで</button>
   </div>
 </div>
   <section class="ai aipanel" id="aipanel" role="dialog" aria-modal="false" aria-labelledby="aih" hidden>
@@ -1283,6 +1315,7 @@ function selectShop(x,fromList){
   if(isM&&MENBU[x.mi][1]){ box.appendChild(el("p","note","麺部のメモ："+MENBU[x.mi][1])); }
   var acts=el("div","acts");
   var a=el("a","primary","経路"); a.href="https://www.google.com/maps/dir/?api=1&destination="+x.lat+","+x.lon; a.target="_blank"; a.rel="noopener"; a.addEventListener("click",function(){ track("route"); }); acts.appendChild(a);
+  if(window.__openShop){ var bg=el("button",null,"写真と口コミを大きく見る"); bg.type="button"; bg.addEventListener("click",function(){ window.__openShop(x); }); acts.appendChild(bg); }
   acts.appendChild(stampBtn(x,"went","行った")); acts.appendChild(stampBtn(x,"want","行きたい"));
   if(M.kind!=="google"){ var g=el("a",null,"口コミ・写真（Googleマップ）"); g.href=gq; g.target="_blank"; g.rel="noopener"; acts.appendChild(g); }
   var back=el("button",null,"一覧に戻る"); back.type="button"; back.addEventListener("click",function(){ closeDetail(); }); acts.appendChild(back);
@@ -1306,9 +1339,10 @@ function selectShop(x,fromList){
   var pfPrev=el("img","pfprev"); pfPrev.hidden=true; pfPrev.alt="選んだ写真";
   var pfComment=el("input"); pfComment.type="text"; pfComment.maxLength=100; pfComment.placeholder="ひとこと（任意）"; pfComment.setAttribute("aria-label","ひとこと");
   var pfGo=el("button",null,"送る"); pfGo.type="button"; pfGo.disabled=true;
+  var pfUse=el("p","dmsg","写真は明るさや背景を整えて、トップのカードにも使うことがあります。外してほしいときはお知らせください。"); pfUse.style.fontWeight="400";
   var pfMsg=el("p","dmsg","顔が写る写真は控えてください。");
   var pfData="";
-  pf.appendChild(pfName); pf.appendChild(pfPick); pf.appendChild(pfFile); pf.appendChild(pfPrev); pf.appendChild(pfComment); pf.appendChild(pfGo); pf.appendChild(pfMsg);
+  pf.appendChild(pfName); pf.appendChild(pfPick); pf.appendChild(pfFile); pf.appendChild(pfPrev); pf.appendChild(pfComment); pf.appendChild(pfUse); pf.appendChild(pfGo); pf.appendChild(pfMsg);
   var pl=el("ul","photolist");
   box.appendChild(pf); box.appendChild(pl);
   // 写真を長辺1280pxのJPEGに縮める（300KB前後。上限600KBを超えるときは画質を下げて縮め直す）
@@ -1336,6 +1370,7 @@ function selectShop(x,fromList){
     pfMsg.textContent="写真を準備しています…"; pfGo.disabled=true; pfData="";
     shrink(f).then(function(d){ pfData=d; pfPrev.src=d; pfPrev.hidden=false; pfGo.disabled=false; pfMsg.textContent="顔が写る写真は控えてください。"; }).catch(function(){ pfPrev.hidden=true; pfMsg.textContent="この写真は読み込めませんでした。別の写真をお試しください。"; });
   });
+  box._photo=function(){ openPhotoForm(true); }; // トップの「写真求む」からも開く
   function openPhotoForm(pick){ pf.hidden=false; loadPhotos(); try{ pf.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} if(pick){ pfFile.click(); } }
   // 「行った」の直後に出す一言。お名前があれば＋1ptと今の合計、なければその場でお名前を入れられる
   box._nudge=function(sent,off){
@@ -1423,6 +1458,22 @@ function selectShop(x,fromList){
   setSheet(M.kind==="google"?"half":"peekcard");
   if(M.kind==="google"){ showDetail(x,gq); }
 }
+// Googleの店の情報を1軒分だけ読む（地図のカードとホームの店の詳細で同じ結果を使い回す）。reviews を読む時点で料金の段はいちばん上なので、営業時間と価格帯を足しても段は変わらない
+function placeOf(x){
+  var ck=x.name+"|"+x.lat.toFixed(4)+","+x.lon.toFixed(4);
+  if(!DCACHE[ck]){
+    DCACHE[ck]=google.maps.importLibrary("places").then(function(lib){
+      return lib.Place.searchByText({
+        textQuery:x.name+((x.mi>=0&&AREA_TXT[x.mi])?" "+AREA_TXT[x.mi]:""),
+        fields:["displayName","formattedAddress","location","rating","userRatingCount","reviews","photos","googleMapsURI","regularOpeningHours","priceLevel"],
+        locationBias:{center:{lat:x.lat,lng:x.lon},radius:500},
+        maxResultCount:1, language:"ja", region:"jp"
+      });
+    }).then(function(r){ return (r&&r.places&&r.places[0])||"none"; });
+    DCACHE[ck].catch(function(){ delete DCACHE[ck]; });
+  }
+  return DCACHE[ck];
+}
 function showDetail(x,gq){
   var box=document.getElementById("dg");
   if(!box){ return; }
@@ -1433,16 +1484,7 @@ function showDetail(x,gq){
     box.textContent=""; box.appendChild(el("p","dwho",msg));
     var a=el("a",null,"Googleマップで探す"); a.href=gq; a.target="_blank"; a.rel="noopener"; box.appendChild(a);
   }
-  var ck=x.name+"|"+x.lat.toFixed(4)+","+x.lon.toFixed(4);
-  var job=DCACHE[ck]?Promise.resolve(DCACHE[ck]):google.maps.importLibrary("places").then(function(lib){
-    return lib.Place.searchByText({
-      textQuery:x.name+((x.mi>=0&&AREA_TXT[x.mi])?" "+AREA_TXT[x.mi]:""),
-      fields:["displayName","formattedAddress","location","rating","userRatingCount","reviews","photos","googleMapsURI"],
-      locationBias:{center:{lat:x.lat,lng:x.lon},radius:500},
-      maxResultCount:1, language:"ja", region:"jp"
-    });
-  }).then(function(r){ var p=(r&&r.places&&r.places[0])||null; DCACHE[ck]=p||"none"; return DCACHE[ck]; });
-  job.then(function(p){
+  placeOf(x).then(function(p){
     if(p==="none"||!p){ fail("Googleマップでこの店が見つかりませんでした。"); return; }
     if(selected!==x||!document.getElementById("dg")){ return; }
     box.textContent="";
@@ -1479,7 +1521,7 @@ function showDetail(x,gq){
     var a=el("a",null,"Googleマップで全部見る"); a.href=p.googleMapsURI||gq; a.target="_blank"; a.rel="noopener"; foot.appendChild(a);
     foot.appendChild(el("span","gmark","Google Maps"));
     box.appendChild(foot);
-  }).catch(function(){ delete DCACHE[ck]; fail("口コミと写真を表示できませんでした。今日の表示回数の上限に達したかもしれません。Googleマップで直接見られます。"); });
+  }).catch(function(){ fail("口コミと写真を表示できませんでした。今日の表示回数の上限に達したかもしれません。Googleマップで直接見られます。"); });
 }
 function redraw(){
   if(last){ M.me(last.lat,last.lon,lastR,last.showMe,true); }
@@ -1655,5 +1697,6 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   setTimeout(apply,6000);
 })();
 </script>
+<script src="home.js?v=3"></script>
 </body>
 </html>
