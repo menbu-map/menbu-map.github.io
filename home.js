@@ -14,6 +14,7 @@
     used[k]=1; return {img:"cards/img-"+k+".webp",g:IMG[k][0],i:IMG[k][1]};
   }
   var STAMP='<img class="stamp" src="cards/stamp.webp" alt="写真求む" width="288" height="288" draggable="false">';
+  var DOT=[], tag=-1, tick=0, near=!window.IntersectionObserver;
   var LIST=[], ALL=null, PIC={}, cards=[], pos=1, playing=!still.matches, seen=true, timer=0, idle=0, raf=0, rail=$("rail");
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return "&#"+c.charCodeAt(0)+";"; }); }
   // 筆の書体の英数字は読みにくい（1が7に見える）ので、英数字だけ本文の書体にする
@@ -36,12 +37,19 @@
   window.__home={show:showHome,hide:hideHome};
   $("gohome").addEventListener("click",showHome);
   $("homefind").addEventListener("click",function(){ hideHome(); $("q").focus(); });
-  $("homemap").addEventListener("click",function(){ track("home_map"); hideHome(); });
+  // 点の地図：点の近くを押すと店名の札、札を押すと店の詳細、それ以外は地図へ
+  $("homemapbox").addEventListener("click",function(e){
+    var b=e.target.closest("button"), r=$("homedots").getBoundingClientRect(), f=r.width/190, hit=-1, d=20;
+    if(b&&b.id==="homepop"){ track("home_card"); var x=DOT[tag]; window.__openShop({name:x.name,lat:x.la,lon:x.lo,mi:matchMenbu(x.name,x.la,x.lo)}); return; }
+    if(!b&&f){ DOT.forEach(function(p,i){ var q=Math.hypot(e.clientX-r.left-p.x*f,e.clientY-r.top-(p.y+5)*f); if(q<d){ d=q; hit=i; } }); }
+    if(hit>=0){ name(hit); wait(7000); return; }
+    track("home_map"); hideHome();
+  });
   Array.prototype.forEach.call(home.querySelectorAll("[data-to]"),function(b){ b.addEventListener("click",function(){ if(b.dataset.to==="map"){ track("home_map"); hideHome(); } else { $(b.dataset.to).click(); } }); });
   $("hometop").addEventListener("click",function(){ home.scrollTo({top:0,behavior:still.matches?"auto":"smooth"}); });
 
   // ---- 並べる店を決める ----
-  function pick(shops,photos){
+  function pick(shops,photos,max){
     var a=shops.map(function(s){
       var key=[s.key].concat(s.alt||[]).filter(function(k){ return photos[k]; })[0], p=key?photos[key]:null, x={key:s.key,name:s.name,n:s.n,la:s.la,lo:s.lo,p:p,ph:!!s.ph,sub:(p&&p.sub)||""};
       if(/^m:/.test(s.key)){
@@ -54,7 +62,7 @@
     });
     // 人数の多い順。同じ人数なら、加工した写真のある店、写真の投稿がある店、の順（その中は受け口の順＝新しい順）
     a=a.map(function(x,i){ x.o=i; return x; }).sort(function(p,q){ return q.n-p.n||(q.p?2:q.ph?1:0)-(p.p?2:p.ph?1:0)||p.o-q.o; });
-    return a.slice(0,MAX);
+    return a.slice(0,max||MAX);
   }
   function build(){
     var N=LIST.length, used={}, order=[N-1]; LIST.forEach(function(x,i){ order.push(i); x.look=x.p||sample(x,used); }); order.push(0,1%N);
@@ -68,10 +76,25 @@
     $("homewv").innerHTML=[30,75,120,165,210,255].map(function(y){ return '<path d="'+wave(16,150,52,y)+'"/>'; }).join("");
   }
   function dots(shops){
-    var P=[]; shops.forEach(function(s){ var la=s.la, lo=s.lo; if(la==null){ LIST.concat(pick(shops,{})).some(function(x){ if(x.key===s.key&&x.la!=null){ la=x.la; lo=x.lo; return true; } return false; }); } if(la>=42.99&&la<=43.16&&lo>=141.24&&lo<=141.43){ P.push([(lo-141.24)*1000,(168-(la-42.99)*1000)*0.92]); } });
-    $("homedots").innerHTML=P.map(function(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="1.9" fill="#e8472f"/>'; }).join("")+[["札幌駅",79,111,5,"start"],["すすきの",65.5,113,5,"start"],["麻生",118.5,99,5,"start"],["琴似",91.7,66.5,-4,"end"]].map(function(t){ return '<text x="'+(t[2]+t[3])+'" y="'+((168-t[1])*0.92+2.6).toFixed(1)+'" text-anchor="'+t[4]+'">'+t[0]+"</text>"; }).join("");
-    $("homecount").textContent="行った店は全部で"+shops.length+"軒。札幌の周りの"+P.length+"軒を点で並べました";
+    DOT=[]; pick(shops,PIC,shops.length).forEach(function(x){ if(x.la>=42.99&&x.la<=43.16&&x.lo>=141.24&&x.lo<=141.43){ DOT.push({x:(x.lo-141.24)*1000,y:(168-(x.la-42.99)*1000)*0.92,name:x.name,la:x.la,lo:x.lo}); } });
+    $("homedots").innerHTML=DOT.map(function(p){ return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.9" fill="#e8472f"/>'; }).join("")+[["札幌駅",79,111,5,"start"],["すすきの",65.5,113,5,"start"],["麻生",118.5,99,5,"start"],["琴似",91.7,66.5,-4,"end"]].map(function(t){ return '<text x="'+(t[2]+t[3])+'" y="'+((168-t[1])*0.92+2.6).toFixed(1)+'" text-anchor="'+t[4]+'">'+t[0]+"</text>"; }).join("");
+    $("homecount").textContent="行った"+shops.length+"軒のうち、札幌の周りは"+DOT.length+"軒";
   }
+  // 点が店だと分かるように、店名の札を1つずつ出す
+  function name(i){
+    var p=DOT[i], b=$("homepop"), w=$("homedm").clientWidth, f=w/190, x=p.x*f, y=(p.y+5)*f, dn=y<64; tag=i;
+    b.hidden=true; b.innerHTML="<span>"+esc(p.name)+"</span>"+ic('<path d="M9 5l7 7-7 7"/>'); b.setAttribute("aria-label",p.name+"の詳細を見る"); b.hidden=false;
+    var l=Math.max(8,Math.min(w-8-b.offsetWidth,x-b.offsetWidth/2));
+    b.style.left=l+"px"; b.style.top=(dn?y+16:y-60)+"px"; b.style.setProperty("--t",Math.max(20,Math.min(b.offsetWidth-20,x-l))+"px"); b.classList.toggle("dn",dn);
+    $("homehit").style.left=x+"px"; $("homehit").style.top=y+"px"; $("homehit").hidden=false;
+  }
+  function next(){
+    if(!DOT.length||home.hidden||document.hidden||dlg.open||!near){ return; }
+    if(tag>=0&&(!playing||document.activeElement===$("homepop"))){ return; }
+    var far=DOT.map(function(p,i){ return i; }).filter(function(i){ return i!==tag&&(tag<0||Math.hypot(DOT[i].x-DOT[tag].x,DOT[i].y-DOT[tag].y)>30); });
+    if(far.length){ name(far[Math.floor(Math.random()*far.length)]); }
+  }
+  function wait(ms){ clearTimeout(tick); tick=setTimeout(function(){ next(); wait(3200); },ms); }
 
   // ---- 流す ----
   function at(p){ return cards[p].offsetLeft-cards[0].offsetLeft; }
@@ -111,6 +134,8 @@
   $("homeplay").addEventListener("click",function(){ playing=!playing; label(); arm(); });
   document.addEventListener("visibilitychange",arm);
   if(window.IntersectionObserver){ new IntersectionObserver(function(e){ seen=e[0].isIntersecting; arm(); },{threshold:0.3}).observe(rail); }
+  if(window.IntersectionObserver){ new IntersectionObserver(function(e){ near=e[0].isIntersecting; if(near&&tag<0){ next(); } },{threshold:0.3}).observe($("homedm")); }
+  if(window.ResizeObserver){ new ResizeObserver(function(){ if(tag>=0&&!home.hidden){ name(tag); } }).observe($("homedm")); }
   if(window.ResizeObserver){ new ResizeObserver(function(){ if(cards.length&&!home.hidden){ rail.scrollTo({left:at(pos),behavior:"instant"}); } }).observe(rail); }
 
   // ---- 店の詳細 ----
@@ -271,7 +296,7 @@
   var linked=/^#(s=|shop)/.test(location.hash);
   Promise.all([json(API_NEAR+"?top=1"),json("cards/cards.json").catch(function(){ return {}; })]).then(function(v){
     var shops=(v[0]&&v[0].shops)||[]; ALL=shops; PIC=v[1]||{}; LIST=pick(shops,v[1]||{}); if(!LIST.length){ return; }
-    build(); dots(shops); $("gohome").hidden=false; document.querySelector(".bar").classList.add("hashome"); label();
+    build(); dots(shops); wait(600); $("gohome").hidden=false; document.querySelector(".bar").classList.add("hashome"); label();
     if(!linked&&!window.__touchedMap){ showHome(); rail.scrollTo({left:at(1),behavior:"instant"}); arm(); }
   }).catch(function(){});
   // 読み込む前に地図を触り始めた人の画面は、途中で切り替えない
