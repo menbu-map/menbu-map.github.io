@@ -94,6 +94,8 @@ async function devKey(d){
 var LINE_CHANNEL_ID = Deno.env.get("LINE_CHANNEL_ID") ?? "2013339182";
 // グループで使っている今の入口（LINEログインのチャネル）。ここで openid を足すと、IDトークンが出るようになる
 var LINE_LOGIN_CHANNEL_ID = Deno.env.get("LINE_LOGIN_CHANNEL_ID") ?? "2013338562";
+// ミニアプリは段階ごとにチャネルが別（開発2013339182・審査2013339183・公開2013339184）。審査用と公開用のトークンも受ける
+var LINE_MINI_CHANNEL_IDS = (Deno.env.get("LINE_MINI_CHANNEL_IDS") ?? "2013339183,2013339184").split(",").map(function(x){ return x.trim(); }).filter(Boolean);
 async function lineKey(sub){
   var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("line|"+sub+"|"+SERVICE_KEY.slice(-16)));
   return Array.from(new Uint8Array(buf)).slice(0,12).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
@@ -102,7 +104,7 @@ async function lineLink(req,origin,body){
   var tok=String((body&&body.idToken)||"");
   if(!tok||tok.length>4096){ return reply(origin,400,{error:"bad"}); }
   // ミニアプリと今の入口のどちらのトークンも受ける。どちらのチャネルで出たものかはLINEが確かめる
-  var v=null, ids=[LINE_CHANNEL_ID,LINE_LOGIN_CHANNEL_ID];
+  var v=null, ids=[LINE_CHANNEL_ID].concat(LINE_MINI_CHANNEL_IDS,[LINE_LOGIN_CHANNEL_ID]);
   for(var ci=0;ci<ids.length&&!v;ci++){
     var vr=await fetch("https://api.line.me/oauth2/v2.1/verify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id_token:tok,client_id:ids[ci]}).toString()});
     if(vr.ok){ v=await vr.json(); }
