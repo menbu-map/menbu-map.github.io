@@ -394,6 +394,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>現在地は、近くの店を探すためだけに使います。保存しません。</li>
       <li>使われ方は、「開いた回数」「検索」などの回数だけを、名前や場所と結びつけずに数えます。</li>
       <li>何人が使っているかを数えるため、このスマホ（ブラウザ）にだけ置く無作為の番号を、開いた日に1日1回送ります。番号は名前や場所と結びつけず、8週間で消します。</li>
+      <li>「使ってよい」を選んだ場合だけ、開いた画面の名前・押したボタンの種類・どの入口から開いたかを、Cookieを使ってGoogleアナリティクス（Google LLC）に送ります。お名前・LINEのID・店の名前・検索した言葉・写真・現在地は送りません。<a href="privacy.html#ga">くわしく</a><span class="garow" hidden><br><b id="ganow"></b> <button type="button" id="gachange"></button></span></li>
       <li>「行った」「行きたい」の記録は、このスマホ（ブラウザ）の中に保存します。お名前を入れている場合は、麺部ポイントのために「行った」の店とお名前をサーバーに保存します。</li>
       <li>LINEのアプリから開いたときは、お名前が空いていればLINEの表示名を入れます。LINEからはほかの情報を受け取りません。お名前は「巡礼」の画面で変えられます。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
@@ -1698,5 +1699,6 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
 })();
 </script>
 <script src="home.js?v=4"></script>
+<script src="measure.js?v=1"></script>
 </body>
 </html>
