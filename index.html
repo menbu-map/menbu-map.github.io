@@ -1141,7 +1141,7 @@ document.getElementById("find").addEventListener("submit",function(ev){
       list.textContent=""; none.hidden=!!rows.length;
       var my=null;
       rows.forEach(function(p,i){
-        var me=!!name&&nameKey(p.name)===nameKey(name);
+        var me=!!name&&(nameKey(p.name)===nameKey(name)||(p.keys||[]).indexOf(nameKey(name))>=0);
         if(me){ my=p.points; }
         var li=el("li",me?"me":"");
         li.appendChild(el("span","pkrank",(i+1)+"位"));
@@ -1533,11 +1533,12 @@ function setNameIfEmpty(v){
     }).catch(function(){});
   };
   document.head.appendChild(sc);
-  // ミニアプリ（openid つき）のときだけ、LINEのIDトークンを受け口へ送り、記録をLINEのアカウントにまとめる。1日1回。
+  // LINEから開いたとき（ミニアプリでも今の入口でも）、IDトークンが出ればそれを受け口へ送り、記録をLINEのアカウントにまとめる。1日1回。
   // 受け口がLINEに問い合わせてトークンを確かめ、元に戻せない形にした値だけを残す。ページはIDそのものを扱わない。
   function linkLine(){
     try{
-      if(!LIFF_KIND||typeof liff.getIDToken!=="function"){ return; }
+      // ミニアプリでも今の入口でも、LINEがIDトークンを出したときだけ送る（openid の権限がない入口では出ないので何もしない）
+      if(typeof liff.getIDToken!=="function"){ return; }
       var t=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
       if(localStorage.getItem("menbu_line_day")===t){ return; }
       var tok=liff.getIDToken(); if(!tok){ return; }
