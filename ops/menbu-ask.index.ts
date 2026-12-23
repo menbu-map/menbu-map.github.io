@@ -227,6 +227,10 @@ async function tshirtTotal(){
   var rows=r.ok?await r.json():[]; return rows.reduce(function(s,x){ return s+(x.qty||0); },0);
 }
 function clean(s,n){ return String(s==null?"":s).replace(/[\u0000-\u001f\u007f<>]/g," ").trim().slice(0,n); }
+// 名前の書き方の違い（大文字小文字・全角半角・空白・中黒）は同じ人として数える。保存はそのまま、数えるときだけそろえる
+function nameKey(s){ return String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\s\u3000\u30fb\uff65]/g,""); }
+// 同じ人の記録が複数あるときは、新しいほうだけを使う（並びは古い順で渡す）
+function latestByName(rows){ var m={}; rows.forEach(function(x){ m[nameKey(x.name)]=x; }); return Object.keys(m).map(function(k){ return m[k]; }); }
 async function tshirtOrder(req,origin,body){
   var c=await tshirtConfig();
   if(!tshirtOpen(c)){ return reply(origin,409,{error:"closed"}); }
@@ -253,12 +257,13 @@ async function meetupsList(){
   var rows=r.ok?await r.json():[];
   if(!rows.length){ return []; }
   var ids=rows.map(function(x){ return x.id; }).join(",");
-  var rr=await rest("menbu_rsvp?meetup_id=in.("+ids+")&select=meetup_id,name,status&order=created_at.asc");
+  var rr=await rest("menbu_rsvp?meetup_id=in.("+ids+")&select=meetup_id,name,status&order=updated_at.asc");
   var rsvps=rr.ok?await rr.json():[];
   return rows.map(function(m){
     // 公開ページには名前を出さない。人数だけ返す
-    var yes=rsvps.filter(function(x){ return x.meetup_id===m.id&&x.status==="yes"; }).length;
-    var no=rsvps.filter(function(x){ return x.meetup_id===m.id&&x.status==="no"; }).length;
+    var mine=latestByName(rsvps.filter(function(x){ return x.meetup_id===m.id; }));
+    var yes=mine.filter(function(x){ return x.status==="yes"; }).length;
+    var no=mine.filter(function(x){ return x.status==="no"; }).length;
     return {id:m.id,day:m.day,title:m.title,note:m.note,yes:yes,no:no};
   });
 }
@@ -333,8 +338,8 @@ async function pollCreate(req,origin,body){
 async function pollGet(id){
   var r=await rest("menbu_polls?id=eq."+id+"&select=id,title,note,days,deadline,status,decided_day,meetup_id");
   var rows=r.ok?await r.json():[]; var p=rows[0]; if(!p){ return null; }
-  var vr=await rest("menbu_poll_votes?poll_id=eq."+id+"&select=marks");
-  var votes=vr.ok?await vr.json():[];
+  var vr=await rest("menbu_poll_votes?poll_id=eq."+id+"&select=name,marks&order=updated_at.asc");
+  var votes=latestByName(vr.ok?await vr.json():[]);
   var counts={}; p.days.forEach(function(d){ counts[d]={o:0,t:0,x:0}; });
   votes.forEach(function(v){ var m=v.marks||{}; p.days.forEach(function(d){ var k=m[d]; if(MARKS[k]){ counts[d][k]++; } }); });
   // おすすめ：○が多い→△が多い→×が少ない→早い日
@@ -378,14 +383,25 @@ async function pointAward(name,source,ref){
   try{ await rest("menbu_points?on_conflict=name,source,ref",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({name:name,source:source,ref:ref,points:1})}); }catch(e){}
 }
 async function pointRevoke(name,source,ref){
-  try{ await rest("menbu_points?name=eq."+encodeURIComponent(name)+"&source=eq."+encodeURIComponent(source)+"&ref=eq."+encodeURIComponent(ref),{method:"DELETE"}); }catch(e){}
+  // 書き方が違っても同じ人の記録なら取り消す
+  try{
+    var r=await rest("menbu_points?source=eq."+encodeURIComponent(source)+"&ref=eq."+encodeURIComponent(ref)+"&select=name");
+    var rows=r.ok?await r.json():[], k=nameKey(name), seen={};
+    for(var i=0;i<rows.length;i++){ var n=rows[i].name; if(nameKey(n)===k&&!seen[n]){ seen[n]=1; await rest("menbu_points?name=eq."+encodeURIComponent(n)+"&source=eq."+encodeURIComponent(source)+"&ref=eq."+encodeURIComponent(ref),{method:"DELETE"}); } }
+  }catch(e){}
 }
 async function pointsTotals(){
-  var r=await rest("menbu_points?select=name,points");
+  var r=await rest("menbu_points?select=name,source,ref,points&order=created_at.asc");
   var rows=r.ok?await r.json():[];
-  var m={};
-  rows.forEach(function(x){ m[x.name]=(m[x.name]||0)+(Number(x.points)||0); });
-  return Object.keys(m).map(function(n){ return {name:n,points:m[n]}; }).sort(function(a,b){ return b.points-a.points; }).slice(0,50);
+  // 書き方の違う同じ人は1人にまとめ、同じ記録（同じ店の「行った」など）は1回だけ数える。表示は最初に使った書き方
+  var m={}, shown={}, seen={};
+  rows.forEach(function(x){
+    var k=nameKey(x.name); if(!k){ return; }
+    if(!(k in shown)){ shown[k]=x.name; m[k]=0; }
+    var once=k+"|"+x.source+"|"+x.ref; if(seen[once]){ return; } seen[once]=1;
+    m[k]+=Number(x.points)||0;
+  });
+  return Object.keys(m).map(function(k){ return {name:shown[k],key:k,points:m[k]}; }).sort(function(a,b){ return b.points-a.points; }).slice(0,50);
 }
 async function visitSet(req,origin,body){
   var name=clean(body.name,30), key=clean(body.key,120), on=!!body.on;

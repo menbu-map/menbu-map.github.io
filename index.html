@@ -1141,8 +1141,9 @@ document.getElementById("find").addEventListener("submit",function(ev){
       list.textContent=""; none.hidden=!!rows.length;
       var my=null;
       rows.forEach(function(p,i){
-        if(name&&p.name===name){ my=p.points; }
-        var li=el("li",name&&p.name===name?"me":"");
+        var me=!!name&&nameKey(p.name)===nameKey(name);
+        if(me){ my=p.points; }
+        var li=el("li",me?"me":"");
         li.appendChild(el("span","pkrank",(i+1)+"位"));
         li.appendChild(el("span","nm",p.name));
         li.appendChild(el("span","pkpt",p.points+"pt"));
@@ -1177,6 +1178,8 @@ try{ var sv0=JSON.parse(localStorage.getItem("menbu_stamps")||"null"); if(sv0&&s
 function stampKey(x){ return x.mi>=0?"m:"+MENBU[x.mi][0]:"p:"+x.name+"@"+x.lat.toFixed(3)+","+x.lon.toFixed(3); }
 function saveStamps(){ try{ localStorage.setItem("menbu_stamps",JSON.stringify(STAMPS)); }catch(e){} updateStampCount(); }
 // 「行った」記録をポイントに同期する（お名前が入っているときだけ。失敗しても記録はローカルに残るので気にしない）
+// 名前の書き方の違い（大文字小文字・全角半角・空白）は同じ人として扱う（受け口と同じそろえ方）
+function nameKey(s){ return String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\s\u3000\u30fb\uff65]/g,""); }
 function myName(){ try{ return (localStorage.getItem("menbu_name")||"").trim(); }catch(e){ return ""; } }
 function syncVisit(key,on){
   var name=myName();
