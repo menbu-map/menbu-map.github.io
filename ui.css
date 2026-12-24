@@ -26,7 +26,9 @@
 .chip{min-height:40px;padding:0 16px;font-size:14px}
 .chip.shu{color:var(--shu);border-color:var(--shu)}
 .sheet{bottom:var(--navh);border-top:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+.grab{height:44px}
 .grab span{width:40px;height:4px;background:#c9c6bd}
+@media (max-width:899px){.sheet-tall .locbtn{visibility:hidden}}
 .locbtn{bottom:calc(var(--sheet-h,132px) + var(--navh) + 24px);right:16px;border-width:1.5px}
 .sbody{padding:0 16px 16px;gap:10px}
 .sbody>*{flex:none}

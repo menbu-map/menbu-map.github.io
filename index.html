@@ -224,7 +224,7 @@ li.menbu{border-left-color:var(--shu)}
 <link rel="stylesheet" href="hatsu.css?v=2">
 <link rel="stylesheet" href="home.css?v=6">
 <link rel="stylesheet" href="profile.css?v=1">
-<link rel="stylesheet" href="ui.css?v=2">
+<link rel="stylesheet" href="ui.css?v=3">
 </head>
 <body>
 <header class="bar">
@@ -1654,36 +1654,75 @@ M.onMove(showArea);
 // 下の一覧（引き出しシート）。つまみを引くか押すと、たたむ・半分・全部を切り替える
 var sheetEl=document.getElementById("sheet"), sheetState="peek";
 function sheetPx(st){
-  var H=window.innerHeight;
+  var H=window.innerHeight, tabs=document.getElementById("tabs"), nav=(tabs&&tabs.offsetHeight)||58;
   if(st==="peek"){ return 132; }
   if(st==="peekcard"){ return Math.min(260,Math.round(H*0.42)); }
-  if(st==="half"){ return Math.round(H*0.55); }
-  return H-112-58;
+  if(st==="half"){ return Math.round(H*0.45); }
+  return H-128-nav; // 検索欄の下で止める
 }
-function applySheet(px){ document.documentElement.style.setProperty("--sheet-h",px+"px"); }
-function setSheet(st){ sheetState=st; applySheet(sheetPx(st)); }
+// 現在地ボタンが検索欄や絞り込みにかかる高さでは隠す
+function applySheet(px){
+  document.documentElement.style.setProperty("--sheet-h",px+"px");
+  var tabs=document.getElementById("tabs"), nav=(tabs&&tabs.offsetHeight)||58;
+  document.body.classList.toggle("sheet-tall",window.innerHeight-nav-px-72<170);
+}
+function setSheet(st){
+  sheetState=st; applySheet(sheetPx(st));
+  if(st==="peek"){ document.getElementById("sbody").scrollTop=0; }
+  document.getElementById("grab").setAttribute("aria-expanded",String(st!=="peek"));
+}
 setSheet("peek");
 window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){ M.resize(); } });
 (function(){
-  var g=document.getElementById("grab"), d=null;
+  var g=document.getElementById("grab"), body=document.getElementById("sbody"), d=null, t=null;
   function next(){ setSheet(sheetState==="peek"||sheetState==="peekcard"?"half":(sheetState==="half"?"full":"peek")); }
-  g.addEventListener("pointerdown",function(e){ d={y:e.clientY,h:sheetEl.getBoundingClientRect().height,moved:false}; sheetEl.classList.add("dragging"); try{ g.setPointerCapture(e.pointerId); }catch(_){} });
-  g.addEventListener("pointermove",function(e){
-    if(!d){ return; }
-    var dy=e.clientY-d.y; if(Math.abs(dy)>6){ d.moved=true; }
-    if(d.moved){ applySheet(Math.min(Math.max(d.h-dy,100),window.innerHeight-90)); }
-  });
-  function end(){
-    if(!d){ return; }
-    sheetEl.classList.remove("dragging");
-    if(!d.moved){ d=null; next(); return; }
-    var h=sheetEl.getBoundingClientRect().height, best="peek", bd=1e9;
-    ["peek","half","full"].forEach(function(st){ var v=Math.abs(sheetPx(st)-h); if(v<bd){ bd=v; best=st; } });
-    d=null; setSheet(best);
+  function start(y,at){ d={y:y,h:sheetEl.getBoundingClientRect().height,moved:false,ly:y,lt:at||Date.now(),v:0}; sheetEl.classList.add("dragging"); }
+  function move(y){
+    var dy=y-d.y, now=Date.now(); if(Math.abs(dy)>6){ d.moved=true; }
+    d.v=(y-d.ly)/Math.max(now-d.lt,1); d.ly=y; d.lt=now;
+    if(d.moved){ applySheet(Math.min(Math.max(d.h-dy,100),sheetPx("full"))); }
   }
+  // 48px以上引くか、素早く弾いたら、その向きの段へ。それより小さい動きは元に戻す
+  function finish(){
+    var h=sheetEl.getBoundingClientRect().height, moved=h-d.h, flick=Date.now()-d.lt<120&&Math.abs(d.v)>0.3;
+    var up=flick?d.v<0:moved>0, best=sheetState;
+    if(flick||Math.abs(moved)>=48){
+      var bd=1e9;
+      ["peek","half","full"].forEach(function(st){
+        var px=sheetPx(st); if(up?px<=d.h+8:px>=d.h-8){ return; }
+        var v=Math.abs(px-h); if(v<bd){ bd=v; best=st; }
+      });
+    }
+    sheetEl.classList.remove("dragging"); d=null; setSheet(best);
+  }
+  // つまみ：指でもマウスでも引ける。押すだけなら次の段へ
+  g.addEventListener("pointerdown",function(e){ start(e.clientY); try{ g.setPointerCapture(e.pointerId); }catch(_){} });
+  g.addEventListener("pointermove",function(e){ if(d){ move(e.clientY); } });
+  function end(){ if(!d){ return; } if(!d.moved){ sheetEl.classList.remove("dragging"); d=null; next(); return; } finish(); }
   g.addEventListener("pointerup",end);
   g.addEventListener("pointercancel",end);
   g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); next(); } });
+  // 一覧の上：上へは全部開くまでシートが動き、下へは一覧が一番上のときにシートが縮む。それ以外は普通のスクロール
+  body.addEventListener("touchstart",function(e){
+    t=null;
+    if(window.innerWidth>=900||e.touches.length!==1||e.target.closest("input,select,textarea")){ return; }
+    t={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now(),drag:false};
+  },{passive:true});
+  body.addEventListener("touchmove",function(e){
+    if(!t){ return; }
+    var p=e.touches[0];
+    if(!t.drag){
+      var dx=p.clientX-t.x, dy=p.clientY-t.y;
+      if(Math.abs(dx)<=6&&Math.abs(dy)<=6){ if(e.cancelable&&sheetState!=="full"){ e.preventDefault(); } return; }
+      var sheetMoves=Math.abs(dy)>Math.abs(dx)&&(dy<0?sheetPx(sheetState)<sheetPx("full")-8:body.scrollTop<=0&&sheetState!=="peek");
+      if(!sheetMoves||!e.cancelable){ t=null; return; }
+      t.drag=true; start(t.y,t.at);
+    }
+    e.preventDefault(); move(p.clientY);
+  },{passive:false});
+  function done(){ if(t&&t.drag&&d){ finish(); } t=null; }
+  body.addEventListener("touchend",done);
+  body.addEventListener("touchcancel",done);
   document.getElementById("status").addEventListener("click",function(){ if(sheetState==="peek"){ setSheet("half"); } });
 })();
 // SHOP・このマップについて・麺AIの窓（どれかひとつだけ開く）
