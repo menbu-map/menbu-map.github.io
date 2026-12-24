@@ -4,7 +4,7 @@ const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),rd=f=>fs
 let ng=0;const ok=(n,c,x)=>{console.log(c?'ok':'NG',n,c||x===undefined?'':JSON.stringify(x));if(!c)ng++;},zz=t=>new Promise(r=>setTimeout(r,t));
 const OWN='https://uvdodybrxmllldazdtbu.supabase.co/storage/v1/object/public/menbu-photos/';
 // ---- 受け口（一覧）：だれが初開拓か ----
-const src=rd('ops/menbu-ask.index.ts'),fn=n=>{const i=src.indexOf('function '+n+'(');let d=0;for(let k=src.indexOf('{',i);;k++){if(src[k]==='{')d++;if(src[k]==='}'&&!--d)return src.slice(i,k+1);}};
+const src=rd('ops/menbu-hatsu.index.ts'),fn=n=>{const i=src.indexOf('function '+n+'(');let d=0;for(let k=src.indexOf('{',i);;k++){if(src[k]==='{')d++;if(src[k]==='}'&&!--d)return src.slice(i,k+1);}};
 const E=new Function(fn('nameKey')+fn('joinNames')+fn('countFirsts')+/var PHOTO_OWN_RE=.*;/.exec(src)[0]+'return {joinNames,countFirsts}')();
 const P=(id,name,shop_key,at,url)=>({id,name,shop_key,created_at:at||'2026-12-20T00:00:00Z',url:url===undefined?OWN+id+'.jpg':url});
 {const r=E.countFirsts([P(5,'乙','p:甲店@43.050,141.350'),P(2,'Aoi','p:甲店@43.051,141.351','2026-12-20T16:00:00Z'),P(3,'乙','m:もとから朱'),P(4,'AOI','p:丙店@43.060,141.350'),P(6,'乙','p:甲店@43.900,141.350'),P(7,'葵','p:丁店@43.070,141.350','','https://evil.example/x.jpg'),P(8,'','p:名なし@43.080,141.350'),P(9,'乙','p:壊れた目印')].map(x=>({...x,created_at:x.created_at||'2026-12-21T00:00:00Z'})),E.joinNames([['aoi','葵']]));
@@ -12,6 +12,10 @@ const s=n=>r.shops.filter(x=>x.name===n);
 ok('番号のいちばん小さい写真の人になる',s('甲店').some(x=>x.who==='Aoi'&&x.key==='p:甲店@43.051,141.351'),r);ok('場所が少しずれた同じ店は1軒',s('甲店').length===2&&s('甲店').find(x=>x.la<43.1).alt.join()==='p:甲店@43.050,141.350');
 ok('もとから朱の店・名前なし・壊れた目印は数えない',r.shops.length===4);ok('新しい順',r.shops[0].name==='丁店');ok('日付は日本時間',s('甲店').find(x=>x.la<43.1).day==='2026-12-21');ok('よその画像は出さない',s('丁店')[0].url==='');
 ok('大文字小文字・同じLINEの名前は1人、多い順',r.people.length===2&&r.people[0].n===3&&r.people[0].name==='Aoi'&&r.people[0].keys.sort().join()==='aoi,葵',r.people);ok('空でも動く',E.countFirsts([],x=>x).shops.length===0);}
+{let H,bad=0;const f=async u=>{u=String(u);if(bad)return new Response('x',{status:500});if(u.includes('menbu_line_links'))return new Response(JSON.stringify([{names:['甲','Kou']}]));return new Response(JSON.stringify([P(1,'甲','p:あ@43.050,141.350'),P(2,'KOU','p:い@43.060,141.350')]))};
+const boot=()=>new Function('Deno','fetch',src.replace(/^import .*$/m,''))({env:{get:()=>'https://db.example'},serve:h=>{H=h}},f),go=(o='https://menbu-map.github.io',method='GET')=>H(new Request('https://x.example/',{method,headers:o?{origin:o}:{}}));
+boot();let r=await go(),j=await r.json();ok('受け口：一覧を返す（同じLINEの名前は1人）',r.status===200&&j.shops.length===2&&j.people.length===1&&j.people[0].n===2&&r.headers.get('access-control-allow-origin')==='https://menbu-map.github.io',j);
+ok('受け口：よそのページ・書き込みは断る',(await go('https://evil.example')).status===403&&(await go('')).status===403&&(await go(undefined,'POST')).status===405&&(await go(undefined,'OPTIONS')).status===204);bad=1;boot();ok('受け口：表が読めないときは502',(await go()).status===502);}
 // ---- 受け口（写真）：作り物のデータベースで投稿する ----
 {const db=[],pts=[];let id=0,H,slow=0;const jr=(j,s=200)=>new Response(JSON.stringify(j),{status:s});
 const f=async(u,q={})=>{u=decodeURIComponent(String(u));const m=q.method||'GET';if(u.includes('/storage/'))return jr({});
@@ -37,7 +41,7 @@ async function mk(o={}){const errs=[],vc=new VirtualConsole();vc.on('jsdomError'
   w.localStorage.setItem('menbu_seen','1');if(o.me)w.localStorage.setItem('menbu_name',o.me);
   w.fetch=(u,q)=>{u=String(u);const R=(j,s=200)=>Promise.resolve({ok:s<400,status:s,json:async()=>j});
    if(q&&q.method==='POST'&&u===photo){const b=JSON.parse(q.body);photos[b.shopKey]=[{name:b.name,url:OWN+'n.jpg',created_at:'2026-12-24T00:00:00Z'}];return R(o.posted||{ok:true,points:4,first:true,hatsu:true})}
-   if(q&&q.method==='POST')return R({ok:true});if(u===photo)return R({keys:Object.keys(photos)});if(u===near+'?hatsu=1')return o.hatsu?R(o.hatsu):R({ok:true,llm:'x'});if(u===near+'?top=1')return R({shops:[{key:'p:載った店@43.050,141.350',alt:[],name:'載った店',la:43.05,lo:141.35,n:1,ph:1}]});if(u==='cards/cards.json')return R({});
+   if(q&&q.method==='POST')return R({ok:true});if(u===photo)return R({keys:Object.keys(photos)});if(u===near.replace('menbu-ask','menbu-hatsu'))return o.hatsu?R(o.hatsu):R({code:'NOT_FOUND'},404);if(u===near+'?top=1')return R({shops:[{key:'p:載った店@43.050,141.350',alt:[],name:'載った店',la:43.05,lo:141.35,n:1,ph:1}]});if(u==='cards/cards.json')return R({});
    if(u.startsWith(near+'?photos=1&key='))return R({photos:photos[decodeURIComponent(u.split('key=')[1])]||[]});return Promise.reject(new Error('offline'))};w.addEventListener('unhandledrejection',e=>errs.push(String(e.reason)))}});
  await zz(200);const w=d.window;return {w,errs,$:i=>w.document.getElementById(i),q:s=>[...w.document.querySelectorAll(s)]}}
 const H1=()=>({shops:[{key:'p:載った店@43.050,141.350',alt:[],name:'載った店',la:43.05,lo:141.35,who:'<b>甲',day:'2026-12-03',url:OWN+'1.jpg'}],people:[{name:'<b>甲',keys:['<b>甲'],n:1}]}),ph=()=>({'p:載った店@43.050,141.350':[{name:'<b>甲',url:OWN+'1.jpg',created_at:'2026-12-03T00:00:00Z'}]});

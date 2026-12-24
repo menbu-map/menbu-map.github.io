@@ -45,7 +45,7 @@ function decodeImage(data){
   if(!ext){ return null; }
   return {bytes:b,ext:ext,type:ext==="jpg"?"image/jpeg":"image/"+ext};
 }
-// 目印 "p:店名@緯度,経度" どうしが同じ店か（同じ名前で約300m以内。地図の取り方で目印が少しずれるため。menbu-ask の countFirsts と同じ決め方）
+// 目印 "p:店名@緯度,経度" どうしが同じ店か（同じ名前で約300m以内。地図の取り方で目印が少しずれるため。menbu-hatsu の countFirsts と同じ決め方）
 function nameKey(s){ return String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\s\u3000\u30fb\uff65]/g,""); }
 function sameShop(a,b){
   var re=/^p:(.+)@(-?\d+\.\d+),(-?\d+\.\d+)$/, x=re.exec(a||""), y=re.exec(b||"");

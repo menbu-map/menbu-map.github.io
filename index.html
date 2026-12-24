@@ -223,6 +223,7 @@ li.menbu{border-left-color:var(--shu)}
 </style>
 <link rel="stylesheet" href="hatsu.css?v=1">
 <link rel="stylesheet" href="home.css?v=5">
+<link rel="stylesheet" href="profile.css?v=1">
 </head>
 <body>
 <header class="bar">
@@ -295,6 +296,7 @@ li.menbu{border-left-color:var(--shu)}
 </section>
 <dialog id="homeshop" aria-labelledby="hsn"></dialog>
 <dialog id="homelook" aria-label="写真"></dialog>
+<dialog id="profdlg" aria-label="プロフィール"></dialog>
 <dialog id="hatsuwin" aria-labelledby="hwh"></dialog>
 <section id="shoppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
   <div class="phead"><h2 id="shoph">SHOP</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
@@ -381,6 +383,7 @@ li.menbu{border-left-color:var(--shu)}
   <p class="small">例会の「参加」と、麺部の店への「行った」記録でポイントが貯まります。お名前は「予定」「巡礼」で入れたものを使います。</p>
   <p id="pointmine" class="stampsum"></p>
   <h3 class="sth">ランキング</h3>
+  <p class="small">お名前を押すと、プロフィールが開きます。</p>
   <p id="pointnone" class="shopnone" hidden>まだポイントはありません。</p>
   <ul id="pointlist" class="stlist"></ul>
 </section>
@@ -414,6 +417,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>「日程調整」で回答に入れた名前と○△×は保存します。画面に出るのは候補日ごとの人数だけです。幹事が麺AIに候補日の案を頼んだ文章は、案を作るためにAnthropic社に送り、保存しません。</li>
       <li>黒い印の店に最初に写真を載せると「初開拓」として、お名前・日付・店の名前・写真が、店のカードと「初開拓」の一覧でほかの人にも表示されます。外してほしいときはお知らせください。</li>
       <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。写真は明るさや背景を整えて、トップのカードにも使うことがあります。外してほしいときはお知らせください。</li>
+      <li>ランキングのお名前を押すとプロフィールが開き、順位・ポイント・行った店の数・投稿した写真（店の名前つき）が、このページを開いた人に表示されます。行った店の名前と日付は出しません。プロフィールの写真と質問の答えは、LINEで確かめたご本人が入れたときだけ表示し、いつでも外せます。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
       <li>地図の表示と店の検索のため、Google・ホットペッパー・OpenStreetMap・国土地理院の各サービスに通信します。</li>
     </ul>
@@ -1191,9 +1195,12 @@ document.getElementById("find").addEventListener("submit",function(ev){
         var me=!!name&&(nameKey(p.name)===nameKey(name)||(p.keys||[]).indexOf(nameKey(name))>=0);
         if(me){ my=p.points; }
         var li=el("li",me?"me":"");
-        li.appendChild(el("span","pkrank",(i+1)+"位"));
-        li.appendChild(el("span","nm",p.name));
-        li.appendChild(el("span","pkpt",p.points+"pt"));
+        // 名前の行を押すと、その人のプロフィール（profile.js）が開く
+        var b=window.__openProfile?el("button","pkgo"):li; if(b!==li){ b.type="button"; b.addEventListener("click",function(){ window.__openProfile({name:p.name,keys:p.keys||[],points:p.points,rank:i+1,me:me}); }); li.className=(me?"me ":"")+"go"; li.appendChild(b); }
+        b.appendChild(el("span","pkrank",(i+1)+"位"));
+        if(b!==li){ b.appendChild(window.__face(p)); }
+        b.appendChild(el("span","nm",p.name));
+        b.appendChild(el("span","pkpt",p.points+"pt"));
         list.appendChild(li);
       });
       mine.textContent=name?("あなた（"+name+"）のポイント："+(my!=null?my:0)+"pt"):"「予定」か「巡礼」でお名前を入れると、あなたのポイントが出ます。";
@@ -1722,6 +1729,7 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
 </script>
 <script src="hatsu.js?v=1"></script>
 <script src="home.js?v=5"></script>
-<script src="measure.js?v=5"></script>
+<script src="profile.js?v=1"></script>
+<script src="measure.js?v=6"></script>
 </body>
 </html>

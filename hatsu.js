@@ -1,8 +1,8 @@
 // 初開拓：黒い印の店（まだ麺部の投稿がない店）に最初に写真を載せた人をたたえる。
-// だれが初開拓かは受け口が決める（menbu-ask ?hatsu=1 ＝一覧、menbu-photo の返事の hatsu ＝いま載せた1枚が初開拓か）。
+// だれが初開拓かは受け口が決める（menbu-hatsu ＝一覧、menbu-photo の返事の hatsu ＝いま載せた1枚が初開拓か）。
 // 受け口が古い・止まっているときは何も出さず、今までどおり動く。お店の割引や特典ではないので、そう読める言葉は使わない。
 (function(){
-  var win=document.getElementById("hatsuwin"), DATA=null, asked=null, STAMP="cards/hatsu.webp", NEW=8;
+  var win=document.getElementById("hatsuwin"), DATA=null, asked=null, API="https://uvdodybrxmllldazdtbu.supabase.co/functions/v1/menbu-hatsu", STAMP="cards/hatsu.webp", NEW=8;
   function $(id){ return document.getElementById(id); }
   function pic(src,cls,alt){ var m=el("img",cls); m.src=src; m.alt=alt||""; m.draggable=false; return m; }
   function button(text,cls,fn){ var b=el("button",cls||null,text); b.type="button"; b.addEventListener("click",fn); return b; }
@@ -13,7 +13,7 @@
 
   function load(){
     if(!asked){
-      asked=fetch(API_NEAR+"?hatsu=1").then(function(r){ if(!r.ok){ throw new Error(r.status); } return r.json(); }).then(function(j){
+      asked=fetch(API).then(function(r){ if(!r.ok){ throw new Error(r.status); } return r.json(); }).then(function(j){
         if(!j||!Array.isArray(j.shops)||!Array.isArray(j.people)){ throw new Error("old"); }
         DATA=j; count(); return true;
       }).catch(function(){ asked=null; return false; });
