@@ -27,7 +27,7 @@
 .chip.shu{color:var(--shu);border-color:var(--shu)}
 .sheet{bottom:var(--navh);border-top:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0}
 .grab span{width:40px;height:4px;background:#c9c6bd}
-.locbtn{bottom:calc(var(--sheet-h,132px) + var(--navh) + 12px);right:16px;border-width:1.5px}
+.locbtn{bottom:calc(var(--sheet-h,132px) + var(--navh) + 24px);right:16px;border-width:1.5px}
 .sbody{padding:0 16px 16px;gap:10px}
 .sbody>*{flex:none}
 #status .sh{display:block;font:400 22px/1.3 var(--brush)}
@@ -71,6 +71,7 @@
 @media (min-width:900px){
   #map{bottom:var(--navh)}
   .sheet{top:56px}
+  .sbody{padding-top:16px}
   .ov{left:412px;right:12px}
   .locbtn{bottom:calc(var(--navh) + 24px)!important}
 }
