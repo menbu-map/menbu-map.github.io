@@ -1559,17 +1559,25 @@ function redraw(){
   M.onMove(showArea);
   render(lastState);
 }
+// 地図を差し替える。開いていた店のカードは出し直す（消えて一覧に戻らないように）。名前や写真を入れている途中なら、そのまま残す
+function swapMap(make,after){
+  var v=M.view(), x=selected, f=document.querySelector("#detail .photoform");
+  M.destroy(); M=make(v);
+  if(x&&f&&!f.hidden){ return; }
+  closeDetail();
+  setTimeout(function(){ if(selected){ return; } if(x){ M.focus(x.lat,x.lon); selectShop(x,false); } else if(after){ after(); } },300);
+}
 function useGoogle(key){
   if(!key||window.__gmTried){ return; }
   window.__gmTried=true;
   window.gm_authFailure=function(){
     if(M.kind!=="google"){ return; }
-    var v=M.view(); M.destroy(); M=leafletMap(v); closeDetail();
+    swapMap(leafletMap);
     document.getElementById("mapattr").textContent="地図：国土地理院。";
     redraw();
   };
   window.__gmReady=function(){
-    quiet(); var v=M.view(); M.destroy(); M=googleMap(v); closeDetail(); setTimeout(function(){ if(window.__shareTarget){ var t=window.__shareTarget; window.__shareTarget=null; openFromStamp(t[0],t[1],t[2]); } else if(window.__shareApply){ window.__shareApply(); } },300);
+    quiet(); swapMap(googleMap,window.__shareApply);
     document.getElementById("mapattr").textContent="地図・口コミ・写真：Google。";
     redraw();
   };
@@ -1722,7 +1730,7 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   if(!(la>20&&la<46.5&&lo>122&&lo<154.5)||!nm){ return; }
   track("share_open");
   var done=false;
-  function apply(){ if(done){ return; } done=true; if(window.__gmTried&&M.kind!=="google"){ window.__shareTarget=[nm,la,lo]; } openFromStamp(nm,la,lo); history.replaceState(null,"",location.pathname+location.search); }
+  function apply(){ if(done){ return; } done=true; openFromStamp(nm,la,lo); history.replaceState(null,"",location.pathname+location.search); }
   window.__shareApply=apply;
   setTimeout(function(){ if(!window.__gmTried||M.kind==="google"){ apply(); } },2500);
   setTimeout(apply,6000);
