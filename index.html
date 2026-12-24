@@ -224,7 +224,7 @@ li.menbu{border-left-color:var(--shu)}
 <link rel="stylesheet" href="hatsu.css?v=2">
 <link rel="stylesheet" href="home.css?v=6">
 <link rel="stylesheet" href="profile.css?v=1">
-<link rel="stylesheet" href="ui.css?v=1">
+<link rel="stylesheet" href="ui.css?v=2">
 </head>
 <body>
 <header class="bar">
@@ -299,7 +299,7 @@ li.menbu{border-left-color:var(--shu)}
 <dialog id="homelook" aria-label="写真"></dialog>
 <dialog id="profdlg" aria-label="プロフィール"></dialog>
 <dialog id="hatsuwin" aria-labelledby="hwh"></dialog>
-<section id="shoppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
+<section id="shoppanel" class="panel full" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
   <div class="phead"><h2 id="shoph">SHOP</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <section id="tshirt" class="ai ts" hidden>
     <h2 id="tstitle">麺部Tシャツ 予約</h2>
@@ -330,7 +330,7 @@ li.menbu{border-left-color:var(--shu)}
   <div class="ts"><button type="button" id="openhatsu">初開拓した人を見る</button></div>
   </div>
 </section>
-<section id="hatsupanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="hatsuh" hidden>
+<section id="hatsupanel" class="panel full" role="dialog" aria-modal="true" aria-labelledby="hatsuh" hidden>
   <div class="phead"><h2 id="hatsuh">初開拓</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <p class="small">黒い印の店に、最初に写真を載せた人の一覧です。載せると、印が朱に変わります。</p>
   <p id="hatsumine" class="stampsum"></p>
@@ -346,7 +346,7 @@ li.menbu{border-left-color:var(--shu)}
   <ul id="eventlist" class="evlist"></ul>
   <div class="ts pollmk"><button type="button" id="openpollmake">日程調整をつくる（幹事向け）</button></div>
 </section>
-<section id="pollpanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="pollh" hidden>
+<section id="pollpanel" class="panel full" role="dialog" aria-modal="true" aria-labelledby="pollh" hidden>
   <div class="phead"><h2 id="pollh">日程調整</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <div id="pollmake" class="ts" hidden>
     <p class="small">どんな会を、いつごろやりたいかを書くと、麺AIが候補日の案を出します。直してから投票ページをつくり、LINEのグループに送ります。</p>
@@ -380,7 +380,7 @@ li.menbu{border-left-color:var(--shu)}
     </div>
   </div>
 </section>
-<section id="pointpanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="pointh" hidden>
+<section id="pointpanel" class="panel full" role="dialog" aria-modal="true" aria-labelledby="pointh" hidden>
   <div class="phead"><h2 id="pointh">麺部ポイント</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <p class="small">例会の「参加」と、麺部の店への「行った」記録でポイントが貯まります。お名前は「予定」「巡礼」で入れたものを使います。</p>
   <p id="pointmine" class="stampsum"></p>
@@ -389,7 +389,7 @@ li.menbu{border-left-color:var(--shu)}
   <p id="pointnone" class="shopnone" hidden>まだポイントはありません。</p>
   <ul id="pointlist" class="stlist"></ul>
 </section>
-<section id="infopanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="infoh" hidden>
+<section id="infopanel" class="panel full" role="dialog" aria-modal="true" aria-labelledby="infoh" hidden>
   <div class="phead"><h2 id="infoh">麺部マップについて</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <p>朱色の印は、麺部のLINEに上がった店と、麺部の写真が載った店（巡礼の店）です。黒い印は、まだ麺部の投稿がない店です。黒い印の店に最初に写真を載せた人は「初開拓」として、お名前がその店に残ります。</p>
   <p>麺部の店かどうかは店名で判定しているので、同じ名前の別の店に朱色の印がつくことがあります。</p>
