@@ -46,7 +46,26 @@
     track("home_map"); hideHome();
   });
   Array.prototype.forEach.call(home.querySelectorAll("[data-to]"),function(b){ b.addEventListener("click",function(){ if(b.dataset.to==="map"){ track("home_map"); hideHome(); } else { $(b.dataset.to).click(); } }); });
-  $("hometop").addEventListener("click",function(){ home.scrollTo({top:0,behavior:still.matches?"auto":"smooth"}); });
+  // ---- 下のタブ（全画面で共通） ----
+  var tabs=$("tabs");
+  function closePanels(){ if(window.__closePanels){ window.__closePanels(); } }
+  $("hometop").addEventListener("click",function(){
+    var there=!home.hidden&&$("stamppanel").hidden&&$("eventpanel").hidden&&$("aipanel").hidden;
+    closePanels(); showHome(); if(there){ home.scrollTo({top:0,behavior:still.matches?"auto":"smooth"}); }
+  });
+  Array.prototype.forEach.call(tabs.querySelectorAll("[data-to]"),function(b){ b.addEventListener("click",function(){
+    var to=b.dataset.to;
+    if(to==="map"){ closePanels(); if(!home.hidden){ track("home_map"); hideHome(); } }
+    else if(to!=="aiopen"||$("aipanel").hidden){ $(to).click(); }
+  }); });
+  // いまいる画面のタブに色を付ける。どこから開いても合うように、画面の表示そのものを見る
+  function mark(){
+    var at=!$("stamppanel").hidden||!$("hatsupanel").hidden?"openstamp":!$("eventpanel").hidden||!$("pollpanel").hidden?"openevent":!$("aipanel").hidden?"aiopen":!home.hidden?"home":"map";
+    Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){ if((b.dataset.to||"home")===at){ b.setAttribute("aria-current","page"); } else { b.removeAttribute("aria-current"); } });
+  }
+  var seen=new MutationObserver(mark);
+  [home,$("stamppanel"),$("hatsupanel"),$("eventpanel"),$("pollpanel"),$("aipanel")].forEach(function(n){ seen.observe(n,{attributes:true,attributeFilter:["hidden"]}); });
+  mark();
 
   // ---- 並べる店を決める ----
   function pick(shops,photos,max){

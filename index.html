@@ -222,8 +222,9 @@ li.menbu{border-left-color:var(--shu)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
 <link rel="stylesheet" href="hatsu.css?v=2">
-<link rel="stylesheet" href="home.css?v=5">
+<link rel="stylesheet" href="home.css?v=6">
 <link rel="stylesheet" href="profile.css?v=1">
+<link rel="stylesheet" href="ui.css?v=1">
 </head>
 <body>
 <header class="bar">
@@ -286,14 +287,14 @@ li.menbu{border-left-color:var(--shu)}
     <div class="map" id="homemapbox"><h2>麺部が歩いた札幌</h2><p id="homecount"></p><div class="dm" id="homedm"><svg id="homedots" viewBox="0 -5 190 152" role="img" aria-label="札幌の周りの、麺部が行った店の位置"></svg><span class="hit" id="homehit" aria-hidden="true" hidden></span><button type="button" class="pop" id="homepop" hidden></button></div><button type="button" class="mgo" id="homemap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-5 6.5-8 6.5-11a6.5 6.5 0 1 0-13 0c0 3 2 6 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>地図で店を見る<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="hatsu" id="homehatsu" hidden><img src="cards/hatsu.webp" alt="" width="192" height="385" loading="lazy"><div><h2>初開拓</h2><p class="n"><b id="hatsun"></b>軒</p></div><p>地図の黒い印は、まだ麺部の投稿がない店です。最初に写真を載せると、印が朱に変わり、その店にお名前が残ります。</p><button type="button" class="go" id="hatsufind">黒い印の店を探す</button><button type="button" data-to="openhatsu">初開拓した人を見る</button></div>
   </div>
-  <nav aria-label="メニュー">
-  <button type="button" aria-current="page" id="hometop"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18c0 5-3.6 8.5-9 8.5S3 16 3 11zM8 7.5c0-2 1.5-2 1.5-4M12.5 7.5c0-2 1.5-2 1.5-4"/></svg>ホーム</button>
+</section>
+<nav id="tabs" aria-label="メニュー">
+  <button type="button" id="hometop"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18c0 5-3.6 8.5-9 8.5S3 16 3 11zM8 7.5c0-2 1.5-2 1.5-4M12.5 7.5c0-2 1.5-2 1.5-4"/></svg>ホーム</button>
   <button type="button" data-to="map"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21c4.5-5 6.5-8 6.5-11a6.5 6.5 0 1 0-13 0c0 3 2 6 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>地図</button>
   <button type="button" data-to="openstamp"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.300l2.8 2.700L16 9.5"/></svg>巡礼</button>
   <button type="button" data-to="openevent"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.500h16M8.5 3v4M15.5 3v4"/></svg>予定</button>
   <button type="button" data-to="aiopen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4.5 4V16H4z"/><path d="M8 10.500q1.3-1.5 2.7 0t2.7 0 2.6 0"/></svg>麺AI</button>
 </nav>
-</section>
 <dialog id="homeshop" aria-labelledby="hsn"></dialog>
 <dialog id="homelook" aria-label="写真"></dialog>
 <dialog id="profdlg" aria-label="プロフィール"></dialog>
@@ -317,16 +318,17 @@ li.menbu{border-left-color:var(--shu)}
   </section>
   <p id="shopnone" class="shopnone">いま受付中の商品はありません。</p>
 </section>
-<section id="stamppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="stamph" hidden>
-  <div class="phead"><h2 id="stamph">巡礼</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
-  <p id="stampsum" class="stampsum"></p>
-  <p class="small">店のカードの「行った」「行きたい」で記録します。記録はこのスマホの中に残ります。お名前を入れると「行った」が麺部ポイントにも貯まり、ランキングにお名前が出ます。</p>
+<section id="stamppanel" class="panel page" role="dialog" aria-modal="true" aria-labelledby="stamph" hidden>
+  <div class="hero2"><button type="button" class="xbtn" data-close aria-label="閉じる">×</button><h2 id="stamph">巡礼</h2><p id="stampsum" class="stampsum"></p><div class="meter" aria-hidden="true"><i id="stampbar"></i></div></div>
   <div class="ts"><label for="stname">お名前（LINEの表示名・任意）<input id="stname" type="text" maxlength="30" autocomplete="nickname"></label></div>
-  <div class="ts"><button type="button" id="openhatsu">初開拓した人を見る</button></div>
   <h3 class="sth">行きたい</h3>
   <ul id="wantlist" class="stlist"></ul>
   <h3 class="sth">麺部の店</h3>
   <ul id="stamplist" class="stlist"></ul>
+  <div class="tail">
+  <p class="small">店のカードの「行った」「行きたい」で記録します。記録はこのスマホの中に残ります。お名前を入れると「行った」が麺部ポイントにも貯まり、ランキングにお名前が出ます。</p>
+  <div class="ts"><button type="button" id="openhatsu">初開拓した人を見る</button></div>
+  </div>
 </section>
 <section id="hatsupanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="hatsuh" hidden>
   <div class="phead"><h2 id="hatsuh">初開拓</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
@@ -337,8 +339,8 @@ li.menbu{border-left-color:var(--shu)}
   <h3 class="sth" id="hatsunewh" hidden>最近の初開拓</h3>
   <ul id="hatsunew" tabindex="0" aria-label="最近の初開拓"></ul>
 </section>
-<section id="eventpanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="eventh" hidden>
-  <div class="phead"><h2 id="eventh">予定・出欠</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
+<section id="eventpanel" class="panel page" role="dialog" aria-modal="true" aria-labelledby="eventh" hidden>
+  <div class="hero2"><button type="button" class="xbtn" data-close aria-label="閉じる">×</button><h2 id="eventh">予定・出欠</h2><p>参加・不参加を押すだけで返事できます</p></div>
   <div class="ts"><label for="evname">お名前（ニックネームでOK。ほかの人には見えません）<input id="evname" type="text" maxlength="30" autocomplete="nickname"></label></div>
   <p id="eventnone" class="shopnone" hidden>いま予定はありません。</p>
   <ul id="eventlist" class="evlist"></ul>
@@ -795,7 +797,7 @@ function render(state){
     listEl.appendChild(li);
   });
   var busyNote="ほかの麺の店は今は取れませんでした。少し待って「このエリアで探す」を押してください。";
-  if(state==="init"){ statusEl.textContent="麺部の店 "+shown+"軒。右下の◎で近い順に並びます"; return; }
+  if(state==="init"){ statusEl.textContent=""; var sh=el("span","sh","麺部の店 "); sh.appendChild(el("span","la",String(shown))); sh.appendChild(document.createTextNode("軒")); statusEl.appendChild(sh); statusEl.appendChild(el("small",null,"右下の◎で近い順に並びます")); return; }
   if(state==="loading"){ statusEl.textContent="麺部の店 "+menbu+"軒を表示。ほかの麺の店を探しています…"; return; }
   if(state==="partial"){ statusEl.textContent=shown?"近くに"+shown+"軒（麺部の店 "+menbu+"軒）・さらに探しています…":"麺の店を探しています…"; return; }
   if(state==="failed"){ statusEl.textContent=(menbu?"麺部の店 "+menbu+"軒を表示。":"条件に合う麺部の店はありません。")+busyNote; return; }
@@ -1002,7 +1004,7 @@ document.getElementById("find").addEventListener("submit",function(ev){
       list.textContent=""; none.hidden=!!rows.length;
       rows.forEach(function(m){
         var li=el("li");
-        var head=el("div","evhead"); head.appendChild(el("span","day",fmtDay(m.day)+" "+m.title)); li.appendChild(head);
+        var head=el("div","evhead"), day=el("span","day"); (fmtDay(m.day)+" "+m.title).split(/([0-9]+)/).forEach(function(t,i){ day.appendChild(i%2?el("span","la",t):document.createTextNode(t)); }); head.appendChild(day); li.appendChild(head);
         if(m.note){ li.appendChild(el("p","evnote",m.note)); }
         var name=nameEl.value.trim();
         var mine=myRsvp()[m.id]||"";
@@ -1304,7 +1306,8 @@ function renderStamps(){
     stName._wired=true;
   }
   var done=wentMenbu(), total=totalMenbu();
-  document.getElementById("stampsum").textContent="麺部の店 "+done+" / "+total+" 軒"+(done&&done===total?"　全店制覇！":"");
+  document.getElementById("stampsum").innerHTML="麺部の店 <b>"+Number(done)+"</b> / "+Number(total)+" 軒"+(done&&done===total?"　全店制覇！":"");
+  document.getElementById("stampbar").style.width=(total?done/total*100:0)+"%";
   var items=SEEDS.map(function(sd){ var nm=MENBU[sd[0]][0]; return {nm:nm,on:!!STAMPS.went["m:"+nm],ar:String(AREA_TXT[sd[0]]||"").replace(/（.*$/,""),la:sd[1],lo:sd[2]}; });
   extraShops().forEach(function(e){ items.push({nm:e.n,on:!!STAMPS.went[e.key],ar:"写真で開拓",la:e.la,lo:e.lo}); });
   items.sort(function(a,b){ return a.on===b.on?0:(a.on?-1:1); }).forEach(function(it){
@@ -1655,7 +1658,7 @@ function sheetPx(st){
   if(st==="peek"){ return 132; }
   if(st==="peekcard"){ return Math.min(260,Math.round(H*0.42)); }
   if(st==="half"){ return Math.round(H*0.55); }
-  return H-112;
+  return H-112-58;
 }
 function applySheet(px){ document.documentElement.style.setProperty("--sheet-h",px+"px"); }
 function setSheet(st){ sheetState=st; applySheet(sheetPx(st)); }
@@ -1701,6 +1704,7 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   window.__closePanels=closeAll;
   aib.addEventListener("click",function(){ if(document.getElementById("aipanel").hidden){ open("aipanel"); } else { closeAll(); } });
   document.getElementById("aiclose").addEventListener("click",closeAll);
+  [["hatsupanel","openstamp"],["pollpanel","openevent"]].forEach(function(p){ var x=document.getElementById(p[0]).querySelector("[data-close]"); if(x){ x.addEventListener("click",function(){ setTimeout(function(){ document.getElementById(p[1]).click(); },0); }); } });
   Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){ b.addEventListener("click",closeAll); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeAll(); } });
   document.getElementById("map").addEventListener("pointerdown",function(){ ids.forEach(function(id){ if(id!=="aipanel"){ document.getElementById(id).hidden=true; } }); },true);
@@ -1737,7 +1741,7 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
 })();
 </script>
 <script src="hatsu.js?v=2"></script>
-<script src="home.js?v=5"></script>
+<script src="home.js?v=ui5"></script>
 <script src="profile.js?v=1"></script>
 <script src="measure.js?v=6"></script>
 </body>
