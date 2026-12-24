@@ -29,15 +29,23 @@
   }
   function plate(s){ var d=el("div","hplate"), t=el("div"); d.appendChild(pic(STAMP,"st","初開拓")); t.appendChild(el("span",null,"この店を初開拓した人")); t.appendChild(el("b",null,s.who)); t.appendChild(el("span",null,md(s.day))); d.appendChild(t); return d; }
 
+  // 黒い印の店では、写真のボタンを大きくして説明のすぐ下に置く（共有だけで終わらないように）。写真が載ったら元の小さい並びに戻す
+  function big(o,on){
+    var b=o.button; if((b.className==="hgo")===on){ return; }
+    if(on){ b._at=[b.parentNode,b.nextSibling]; b.className="hgo"; o.line.insertAdjacentElement("afterend",b); b.insertAdjacentElement("afterend",o.use.parentNode); }
+    else { b.className=""; b._at[0].insertBefore(b,b._at[1]); }
+  }
   // 地図の店のカード。黒い印の店には「まだいません」、写真が載った店には初開拓した人を出す
   function card(x,o){
     if(x.mi>=0){ return; }
     if(o.first&&!explored(x)){
       o.line.textContent="初開拓した人は、まだいません。最初に写真を載せると、この店にお名前が残ります。"; o.line.classList.add("hline");
       o.button.textContent="📷 写真を載せて初開拓（＋"+o.points+"ポイント）";
+      o.line.hidden=false; big(o,true);
       if(!o.use._hatsu){ o.use._hatsu=1; o.use.textContent="最初の1枚を載せた方は「初開拓」として、お名前・日付・写真が一覧にも出ます。"+o.use.textContent; }
       return;
     }
+    big(o,false);
     load().then(function(){
       var s=find(x), p=o.line.parentNode; if(!s||!p||p.querySelector(".hplate")){ return; }
       p.insertBefore(plate(s),o.line);
