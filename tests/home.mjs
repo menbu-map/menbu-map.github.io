@@ -66,6 +66,20 @@ a.$('homefind').click();ok('検索へ',a.$('home').hidden&&a.w.document.activeEl
 let b=await mk({top:{shops:[]}});ok('記録がないときは今の地図のまま',b.$('home').hidden&&b.$('gohome').hidden&&!b.errs.length,b.errs);
 b=await mk({top:null});ok('受け口が古い・止まっているときも地図のまま',b.$('home').hidden&&!b.errs.length,b.errs);
 b=await mk({top,cards,hash:'#s=43.06,141.35&n=x'});ok('共有リンクはその店の地図が先',b.$('home').hidden&&!b.$('gohome').hidden);
+// Googleの地図が、共有の店を出すより先に来ても、あとに来ても、店のカードが残る（あとに来ると消えて一覧だけになっていた）
+{const at='#s=43.07000,141.36000&n='+encodeURIComponent('送られた店'),name=x=>x.$('detail').hidden?'':x.$('detail').querySelector('h3').textContent,gmap=()=>new Proxy({},{get:(t,k)=>k==='getCenter'?()=>({lat:()=>43.07,lng:()=>141.36}):k==='getBounds'?()=>null:k==='getZoom'?()=>14:any()}),
+  gm=x=>{x.w.google={maps:new Proxy({},{get:(t,k)=>k==='Map'?function(){return gmap()}:k==='importLibrary'?()=>Promise.reject(new Error('offline')):any()})};x.w.__gmReady()};
+ const [late,slow,early,shut,form]=await Promise.all([1,2,3,4,5].map(()=>mk({top,cards,hash:at})));
+ early.w.eval('useGoogle("k")');gm(early);await zz(400);ok('地図が先：店のカードが出る',name(early)==='送られた店');
+ slow.w.eval('useGoogle("k")');
+ await zz(2500);ok('地図を待たずにカードが出る',name(late)==='送られた店'&&name(slow)==='');
+ shut.w.eval('closeDetail()');const pf=form.$('detail').querySelector('.photoform');pf.hidden=false;pf.querySelector('input').value='わたし';
+ for(const x of [late,shut,form]){x.w.eval('useGoogle("k")');gm(x);}await zz(400);
+ ok('地図があと：カードが残る',late.w.eval('M.kind')==='google'&&name(late)==='送られた店'&&late.$('list').hidden,name(late));
+ ok('閉じたカードは勝手に開かない',name(shut)==='');ok('入れている途中の名前は消えない',name(form)==='送られた店'&&form.$('detail').querySelector('.photoform input').value==='わたし');
+ await zz(3200);ok('地図が来ないときも6秒でカードが出る',name(slow)==='送られた店');gm(slow);await zz(400);ok('そのあと地図が来ても残る',name(slow)==='送られた店');
+ late.w.gm_authFailure();await zz(400);ok('地図が使えず元に戻っても残る',late.w.eval('M.kind')!=='google'&&name(late)==='送られた店');
+ ok('地図の差し替えでエラーなし',![late,slow,early,shut,form].some(x=>x.errs.length),late.errs);}
 b=await mk({top,cards,hash:'#shop'});ok('SHOPのリンクはSHOPが先',b.$('home').hidden&&!b.$('shoppanel').hidden);
 b=await mk({top:{shops:[S('m:場所なしの店',2,null,null)]}});b.q('#rail .card')[1].click();ok('場所の分からない店は「行った」を出さない',!D(b,'[data-went]').length&&!b.$('hswant'));D(b,'[data-map]')[0].click();ok('店名で探す',b.$('q').value==='場所なしの店'&&b.$('home').hidden);
 b=await mk({top,cards,reduce:true});ok('動きを減らす設定では止まって始まる',b.$('homeplay').getAttribute('aria-label')==='自動で流す');
