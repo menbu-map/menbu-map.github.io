@@ -1,0 +1,12 @@
+-- プロフィールの知らせを運営が確かめるときの手順（1つずつ選んで実行する）
+-- 1. 知らせがあって隠れているもの
+select name_key, photo, answers, reported_at, updated_at from public.menbu_profiles where hidden order by reported_at;
+-- 2. 問題なし：元に戻す（同じ内容への知らせでは、もう隠れない）
+-- update public.menbu_profiles set hidden=false, cleared_at=now() where name_key='〇〇';
+-- 3. 問題あり：写真と答えを外す（写真のファイルは、先に 1 の photo の場所をバケット menbu-photos から消す）
+-- update public.menbu_profiles set photo=null, answers='{}', hidden=false, cleared_at=now() where name_key='〇〇';
+-- 4. くり返すとき：編集を止める
+-- update public.menbu_profiles set locked=true where name_key='〇〇';
+-- 5. ほかの人が先に名前を使っていたとき：その行を消すと、本人が作れるようになる（写真のファイルも消す）
+--    あわせて menbu_line_links の、その人の names からも名前を外す
+-- delete from public.menbu_profiles where name_key='〇〇';

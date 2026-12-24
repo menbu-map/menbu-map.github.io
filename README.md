@@ -17,6 +17,7 @@
 | 地図ページ | このリポジトリの `index.html`（GitHub Pages） | 地図・検索・麺AI・SHOPの画面 |
 | 受け口 | Supabase Edge Function `menbu-ask`（控え: `ops/menbu-ask.index.ts`） | 麺AI／店一覧／近くの麺の店／Tシャツ予約 |
 | 写真の受け口 | Supabase Edge Function `menbu-photo`（控え: `ops/menbu-photo.index.ts`） | 写真投稿。ページで長辺1280pxに縮めたJPEG（上限600KB）を公開バケット `menbu-photos` に預かり、表 `menbu_photos` に記録して2ポイント（その店の最初の1枚は＋2ポイントのボーナス。「行った」は1ポイント）。同じ相手は1日10件まで。GET `?keys=1` は写真が投稿された店の目印の一覧（ページが「未開拓」を外すのに使う） |
+| プロフィールの受け口 | Supabase Edge Function `menbu-profile`（控え: `ops/menbu-profile.index.ts`）と、表 `menbu_profiles`（作り方: `ops/sql/20261224_menbu_profiles.sql`） | ランキングの名前から開くプロフィール（`profile.js`・`profile.css`）。GET `?name=…` は行った店の数・投稿した写真・本人の写真と答え（行った店の名前と日付は返さない）、`?faces=1` はランキングの小さな写真。保存と削除は、LINEのIDトークンをLINEに確かめて持ち主と分かった人だけ（1日20回）。写真は720×900のJPEG・300KBまで、撮影場所などの情報は落とし、バケット `menbu-photos` の `profile/` に置く。差し替え・削除で古い写真も消す。「知らせる」1回でいったん隠れ、運営が `ops/sql/profile_admin.sql` で戻すか消す |
 | 店データ | Supabase の表 `menbu_shops` | 行を足すとページとAIに反映される |
 | 取り込み記録 | Supabase の表 `menbu_imports` | 取り込み済みのLINE書き出しの記録 |
 | AI利用回数 | 表 `menbu_ai_usage`・`menbu_ai_ip`（関数 `menbu_ai_hit`） | 全体1日600回、同じ相手は1日80回まで。接続元は伏せ字で記録し8日で消える |
@@ -49,6 +50,7 @@
 - 巡礼リスト: `menbu_shops` の店に加えて、写真が投稿された麺部の店以外の店（表 `menbu_photos` の `shop_key` が `p:店名@緯度,経度`）も自動で巡礼の対象になる。数・一覧・「全店制覇」はその合計で数える。
 - ホームのカードに写真を入れる: 人が見て、顔や名前が写っていないこと・使ってよいことを確かめた写真だけを使う。`ops/cards/cardphoto.js` で加工し（切り抜き・明るさ・背景のなじませだけ。具や盛りは変えない）、`cards/` に置いて `cards/cards.json` に `{"店の目印":{"img":"cards/〇〇.webp","g":"地の色","i":"文字の色"}}` を足す。加工した写真のない店はイメージの絵になり、だれも写真を投稿していない店には「写真求む」のはんこが付く（投稿されると消える。カードの写真が実物に変わるのは、上の手順で加工して足したあと）。外すときは行とファイルを消す。
 - ホームの動きを確かめる: `JSDOM=<jsdomの場所> node tests/home.mjs`
+- プロフィールの受け口と画面を確かめる: `JSDOM=<jsdomの場所> node tests/profile.mjs`（受け口は、作り物のデータベース・LINE・保管場所で動かす）
 - 使われ方の集計（Googleアナリティクス4）: `measure.js`。「使ってよい」を押した人だけ数える（LINEの決まりで、Cookieで利用者を数えるには同意が要るため）。送るのは画面の名前・ボタンの種類・入口だけで、名前・店・検索した言葉・場所・URLの後ろの部分は渡さない。先頭の `GA_ID` を空にすると、帯も集計も止まる。画面を足したら `SCREENS` に足す。GA4の側で「拡張計測機能」を入れない（本物のURLや外部リンクの行き先が送られるため）。確かめ方: `JSDOM=<jsdomの場所> node tests/measure.mjs`
 - 画面を直す: `index.html` を直して main に push（1分ほどで反映）。
 - 受け口を直す: `ops/menbu-ask.index.ts` を直して Supabase に配備し直す。配備したら控えも更新する。
