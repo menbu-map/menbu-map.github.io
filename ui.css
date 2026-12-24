@@ -1,0 +1,76 @@
+/* 地図・巡礼・予定をホームと同じ形（丸いピル・大きめの押し場所・朱と墨）に揃える。下のタブは全画面で共通 */
+:root{--nav:58px;--navh:calc(var(--nav) + env(safe-area-inset-bottom));--r-card:16px;--r-sheet:22px}
+.la{font-family:var(--body);font-weight:700;font-size:.86em}
+
+/* 下のタブ */
+#tabs{position:fixed;inset:auto 0 0;z-index:1250;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{height:var(--nav);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 13px/1.2 var(--body);color:var(--sub)}
+#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:var(--shu);font-weight:700}
+
+/* 上の帯：下のタブと重なるボタンは出さない */
+.bar{height:56px;gap:8px;padding:0 12px}
+.bar #gohome,.bar #openstamp,.bar #openevent,#aiopen{display:none}
+.bar .bt,.bar.hashome .bt{display:block;font-size:22px}
+.bar .bs{display:none}
+.bar .crest.sm{width:34px;height:34px}
+.bar .barbtn{font-size:13px;min-height:36px;padding:0 13px}
+.bar .barbtn.ib{width:36px;padding:0}
+
+/* 地図 */
+#map{top:56px;bottom:calc(132px + var(--navh))}
+.ov{top:66px;left:16px;right:16px;gap:8px}
+.sbar{height:54px;border-width:1.5px;padding:0 6px 0 18px}
+.sgo{width:44px;height:44px;background:var(--shu);color:#fff}
+.chips{gap:8px}
+.chip{min-height:40px;padding:0 16px;font-size:14px}
+.chip.shu{color:var(--shu);border-color:var(--shu)}
+.sheet{bottom:var(--navh);border-top:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+.grab span{width:40px;height:4px;background:#c9c6bd}
+.locbtn{bottom:calc(var(--sheet-h,132px) + var(--navh) + 12px);right:16px;border-width:1.5px}
+.sbody{padding:0 16px 16px;gap:10px}
+.sbody>*{flex:none}
+#status .sh{display:block;font:400 22px/1.3 var(--brush)}
+#status small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+#list{gap:10px}
+#list li{border:0;border-radius:var(--r-card);padding:14px 16px;gap:8px;box-shadow:0 1px 3px #0000001a}
+#list .name{font-size:22px}
+#list .tag{border-radius:999px;padding:3px 12px}
+#list .tag.n{background:var(--sumi);color:#fff;border:0}
+
+/* 上に出る窓は、下のタブにかからない高さにする */
+.panel,#aipanel{max-height:calc(100dvh - 72px - var(--navh))}
+
+/* 巡礼・予定は1画面 */
+#stamppanel,#eventpanel{top:0;left:0;right:0;bottom:var(--navh);max-width:520px;max-height:none;border:0;border-radius:0;padding:0 16px 24px;background:var(--bg);box-shadow:none}
+.page .xbtn{display:none}
+.hero2{margin:0 -16px 20px;padding:18px 16px 22px;background:var(--shu);color:#fff}
+.hero2 h2{margin:0;font:400 35px/1.2 var(--brush)}
+.page .hero2 p{margin:6px 0 0;font-size:14px}
+.page .hero2 .stampsum{font-size:17px!important}
+.hero2 .stampsum b{font-size:46px;line-height:1.1;margin:0 2px}
+.hero2 .meter{height:8px;border-radius:4px;background:#ffffff59;margin-top:8px;overflow:hidden}
+.hero2 .meter i{display:block;height:100%;width:0;background:#fff}
+.page .sth{margin:22px 0 12px;font:400 25px/1.2 var(--brush)}
+.page ul{gap:10px}
+.page li{border:0;border-radius:var(--r-card);padding:14px 16px;box-shadow:0 1px 3px #0000001a;min-height:58px}
+.page .stlist li[role=button]{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px;row-gap:0}
+.page #stamplist li{grid-template-columns:28px minmax(0,1fr)}
+.page .stlist .mk{grid-row:span 2;width:28px;height:28px}
+.page .stlist li:not(.done) .mk{border-color:#b9b7af}
+.page .stlist .nm{font:400 19px/1.35 var(--brush)}
+.page .stlist .ar{font-size:13px}
+.page .ts input{height:50px;border-radius:25px;border:1.5px solid var(--sumi);padding:0 18px}
+.page .ts button{width:100%;height:52px;border-radius:26px;background:#fff;color:var(--sumi);border:1.5px solid var(--sumi)}
+.page .tail{margin-top:24px}
+.page .evhead .day{font-size:22px}
+.page .evnote,.page .evcount{font-size:14px}
+.page .evbtns button{flex:1;height:50px;border:0;border-radius:25px;box-shadow:inset 0 0 0 1.5px var(--sumi);background:#fff;font:700 16px var(--body);color:var(--sumi);cursor:pointer}
+.page .evbtns button[aria-pressed="true"]{background:var(--shu);color:#fff;box-shadow:none}
+
+@media (min-width:900px){
+  #map{bottom:var(--navh)}
+  .sheet{top:56px}
+  .ov{left:412px;right:12px}
+  .locbtn{bottom:calc(var(--navh) + 24px)!important}
+}

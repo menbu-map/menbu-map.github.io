@@ -1,8 +1,8 @@
 /* トップ（ホーム）：巡礼の多い店が流れるカード。今の地図の画面の上に重ねて出し、「地図」を押すと消える */
-#home{--w:min(72vw,330px,calc((100svh - 292px)*.6667));--nav:58px;--shu2:#b42a17;position:fixed;inset:0;z-index:1190;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+#home{--w:min(72vw,330px,calc((100svh - 292px)*.6667));--shu2:#b42a17;position:fixed;inset:0;z-index:1190;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
 #home button,#homeshop button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #home :focus-visible{outline:3px solid #fff;outline-offset:3px}
-#home .low :focus-visible,#home nav :focus-visible,#homeshop :focus-visible{outline-color:var(--shu)}
+#home .low :focus-visible,#homeshop :focus-visible{outline-color:var(--shu)}
 #home .ic,#homeshop .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #home .herebar{position:relative;margin:0 16px 14px;color:var(--ink)}
 #home .hero{background:var(--shu);color:#fff;position:relative;overflow:hidden;padding-bottom:14px}
@@ -63,10 +63,6 @@
 #home .about{padding:22px 16px 30px;max-width:720px;font-size:14px;color:var(--sub)}
 #home .about p{margin:0 0 8px}
 @media(min-width:760px){#home .map h2,#home .map p{padding:0 16px}#home .head{padding-top:10px}#home h1{font-size:44px}}
-#home nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
-#home nav button{height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;line-height:1.2;color:var(--sub)}
-#home nav svg{width:23px;height:23px}
-#home nav [aria-current]{color:var(--shu);font-weight:700}
 #home .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #homeshop{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:90svh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--sumi);overflow:auto}
 #homeshop::backdrop{background:#000a}
