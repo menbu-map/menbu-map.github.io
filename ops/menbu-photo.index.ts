@@ -45,6 +45,12 @@ function decodeImage(data){
   if(!ext){ return null; }
   return {bytes:b,ext:ext,type:ext==="jpg"?"image/jpeg":"image/"+ext};
 }
+// 目印 "p:店名@緯度,経度" どうしが同じ店か（同じ名前で約300m以内。地図の取り方で目印が少しずれるため。menbu-hatsu の countFirsts と同じ決め方）
+function nameKey(s){ return String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\s\u3000\u30fb\uff65]/g,""); }
+function sameShop(a,b){
+  var re=/^p:(.+)@(-?\d+\.\d+),(-?\d+\.\d+)$/, x=re.exec(a||""), y=re.exec(b||"");
+  return !!x&&!!y&&nameKey(x[1])===nameKey(y[1])&&Math.abs(x[2]-y[2])<0.0031&&Math.abs(x[3]-y[3])<0.0041;
+}
 async function store(img){
   var d=new Date(Date.now()+9*3600*1000).toISOString().slice(0,7).replace("-","");
   var path=d+"/"+crypto.randomUUID()+"."+img.ext;
@@ -80,19 +86,22 @@ Deno.serve(async function(req){
     var cr=await rest("menbu_photos?ip_hash=eq."+ih+"&created_at=gte."+encodeURIComponent(since)+"&select=id");
     var recent=cr.ok?await cr.json():[];
     if(recent.length>=PHOTO_IP_CAP){ return reply(origin,429,{error:"cap"}); }
-    // その店の最初の1枚か（先に確かめる。保存したあとだと自分の分が入ってしまう）
-    var fr=await rest("menbu_photos?shop_key=eq."+encodeURIComponent(shopKey)+"&select=id&limit=1");
-    var first=fr.ok?((await fr.json()).length===0):false;
     var url=await store(img);
     if(!url){ return reply(origin,502,{error:"store"}); }
     var ir=await rest("menbu_photos",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({name:name,shop_key:shopKey,shop_name:shopName,url:url,comment:comment,ip_hash:ih})});
     if(!ir.ok){ return reply(origin,502,{error:"save"}); }
     var row=(await ir.json())[0]||{};
+    // その店の最初の1枚か。保存したあとに、自分より小さい番号の写真があるかで決める（同時に送られても1人になる）
+    var before=null;
+    if(row.id!=null){ try{ var fr=await rest("menbu_photos?id=lt."+row.id+"&select=shop_key&order=id.desc&limit=5000"); if(fr.ok){ before=await fr.json(); } }catch(e){} }
+    var first=!!before&&!before.some(function(x){ return x.shop_key===shopKey; });
+    // 初開拓：もとは黒い印だった店（目印が "p:"）で、同じ店の写真がまだ1枚もなかったとき
+    var hatsu=first&&/^p:/.test(shopKey)&&!before.some(function(x){ return sameShop(x.shop_key,shopKey); });
     var pts=0;
     if(row.id!=null){ await pointAward(name,"photo",String(row.id),PHOTO_PT); pts+=PHOTO_PT; }
     if(first){ await pointAward(name,"photofirst",shopKey,FIRST_BONUS); pts+=FIRST_BONUS; }
     KEYS_CACHE=null;
-    return reply(origin,200,{ok:true,points:pts,first:first});
+    return reply(origin,200,{ok:true,points:pts,first:first,hatsu:hatsu});
   }catch(e){
     console.error("menbu-photo",String((e&&e.message)||e));
     return reply(origin,502,{error:"upstream"});

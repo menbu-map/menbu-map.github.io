@@ -221,6 +221,7 @@ li.menbu{border-left-color:var(--shu)}
 .herebar .hx{font:inherit;background:none;border:0;font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--sub)}
 .dfirst{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px solid var(--shu);border-radius:999px;font-size:12px;font-weight:700}
 </style>
+<link rel="stylesheet" href="hatsu.css?v=1">
 <link rel="stylesheet" href="home.css?v=5">
 <link rel="stylesheet" href="profile.css?v=1">
 </head>
@@ -283,6 +284,7 @@ li.menbu{border-left-color:var(--shu)}
   <div class="low">
     <div class="find"><h2>麺の店を探す</h2><button type="button" class="sb" id="homefind"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>場所・麺・店名</button></div>
     <div class="map" id="homemapbox"><h2>麺部が歩いた札幌</h2><p id="homecount"></p><div class="dm" id="homedm"><svg id="homedots" viewBox="0 -5 190 152" role="img" aria-label="札幌の周りの、麺部が行った店の位置"></svg><span class="hit" id="homehit" aria-hidden="true" hidden></span><button type="button" class="pop" id="homepop" hidden></button></div><button type="button" class="mgo" id="homemap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-5 6.5-8 6.5-11a6.5 6.5 0 1 0-13 0c0 3 2 6 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>地図で店を見る<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="hatsu" id="homehatsu" hidden><img src="cards/hatsu.webp" alt="" width="192" height="385" loading="lazy"><div><h2>初開拓</h2><p class="n"><b id="hatsun"></b>軒</p></div><p>地図の黒い印は、まだ麺部の投稿がない店です。最初に写真を載せると、印が朱に変わり、その店にお名前が残ります。</p><button type="button" class="go" id="hatsufind">黒い印の店を探す</button><button type="button" data-to="openhatsu">初開拓した人を見る</button></div>
   </div>
   <nav aria-label="メニュー">
   <button type="button" aria-current="page" id="hometop"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18c0 5-3.6 8.5-9 8.5S3 16 3 11zM8 7.5c0-2 1.5-2 1.5-4M12.5 7.5c0-2 1.5-2 1.5-4"/></svg>ホーム</button>
@@ -295,6 +297,7 @@ li.menbu{border-left-color:var(--shu)}
 <dialog id="homeshop" aria-labelledby="hsn"></dialog>
 <dialog id="homelook" aria-label="写真"></dialog>
 <dialog id="profdlg" aria-label="プロフィール"></dialog>
+<dialog id="hatsuwin" aria-labelledby="hwh"></dialog>
 <section id="shoppanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="shoph" hidden>
   <div class="phead"><h2 id="shoph">SHOP</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
   <section id="tshirt" class="ai ts" hidden>
@@ -319,10 +322,20 @@ li.menbu{border-left-color:var(--shu)}
   <p id="stampsum" class="stampsum"></p>
   <p class="small">店のカードの「行った」「行きたい」で記録します。記録はこのスマホの中に残ります。お名前を入れると「行った」が麺部ポイントにも貯まり、ランキングにお名前が出ます。</p>
   <div class="ts"><label for="stname">お名前（LINEの表示名・任意）<input id="stname" type="text" maxlength="30" autocomplete="nickname"></label></div>
+  <div class="ts"><button type="button" id="openhatsu">初開拓した人を見る</button></div>
   <h3 class="sth">行きたい</h3>
   <ul id="wantlist" class="stlist"></ul>
   <h3 class="sth">麺部の店</h3>
   <ul id="stamplist" class="stlist"></ul>
+</section>
+<section id="hatsupanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="hatsuh" hidden>
+  <div class="phead"><h2 id="hatsuh">初開拓</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
+  <p class="small">黒い印の店に、最初に写真を載せた人の一覧です。載せると、印が朱に変わります。</p>
+  <p id="hatsumine" class="stampsum"></p>
+  <p id="hatsunone" class="shopnone" hidden></p>
+  <ol id="hatsurank"></ol>
+  <h3 class="sth" id="hatsunewh" hidden>最近の初開拓</h3>
+  <ul id="hatsunew" tabindex="0" aria-label="最近の初開拓"></ul>
 </section>
 <section id="eventpanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="eventh" hidden>
   <div class="phead"><h2 id="eventh">予定・出欠</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
@@ -376,7 +389,7 @@ li.menbu{border-left-color:var(--shu)}
 </section>
 <section id="infopanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="infoh" hidden>
   <div class="phead"><h2 id="infoh">麺部マップについて</h2><button type="button" class="xbtn" data-close aria-label="閉じる">×</button></div>
-  <p>朱色の印は、麺部のLINEに上がった店（巡礼の店）です。黒い印は、まだ麺部の投稿がない店です。</p>
+  <p>朱色の印は、麺部のLINEに上がった店と、麺部の写真が載った店（巡礼の店）です。黒い印は、まだ麺部の投稿がない店です。黒い印の店に最初に写真を載せた人は「初開拓」として、お名前がその店に残ります。</p>
   <p>麺部の店かどうかは店名で判定しているので、同じ名前の別の店に朱色の印がつくことがあります。</p>
   <p class="small"><span id="mapattr">地図：国土地理院。</span>ほかの麺の店：Google マップ、ホットペッパーグルメ Webサービス、OpenStreetMap。</p>
   <p class="credit"><b>制作</b>　株式会社START RIGHT<br><b>運営</b>　麺部「MENBU（旧SOBABU）」</p>
@@ -402,6 +415,7 @@ li.menbu{border-left-color:var(--shu)}
       <li>LINEのアプリから開いたときは、お名前が空いていればLINEの表示名を入れます。LINEからはほかの情報を受け取りません。お名前は「巡礼」の画面で変えられます。</li>
       <li>「予定」の出欠に入れた名前と参加・不参加は保存します。出欠の画面に出るのは参加・不参加の人数だけです。</li>
       <li>「日程調整」で回答に入れた名前と○△×は保存します。画面に出るのは候補日ごとの人数だけです。幹事が麺AIに候補日の案を頼んだ文章は、案を作るためにAnthropic社に送り、保存しません。</li>
+      <li>黒い印の店に最初に写真を載せると「初開拓」として、お名前・日付・店の名前・写真が、店のカードと「初開拓」の一覧でほかの人にも表示されます。外してほしいときはお知らせください。</li>
       <li>麺部ポイントのランキングには、お名前と点数がほかの人にも表示されます。写真を投稿すると、写真とお名前・ひとことが店のカードに表示されます。写真は明るさや背景を整えて、トップのカードにも使うことがあります。外してほしいときはお知らせください。</li>
       <li>ランキングのお名前を押すとプロフィールが開き、順位・ポイント・行った店の数・投稿した写真（店の名前つき）が、このページを開いた人に表示されます。行った店の名前と日付は出しません。プロフィールの写真と質問の答えは、LINEで確かめたご本人が入れたときだけ表示し、いつでも外せます。</li>
       <li>「情報がちがう」の報告には、店の名前・場所・理由だけを送ります。</li>
@@ -760,7 +774,7 @@ function render(state){
   M.clear(); listEl.textContent="";
   var shown=0, menbu=0;
   results.forEach(function(x){
-    var isM=x.mi>=0, dev=isM||!!PHOTOSHOPS[stampKey(x)]; // dev：麺部の投稿がある、または写真が投稿された店（開拓済み）
+    var isM=x.mi>=0, dev=isM||explored(x); // dev：麺部の投稿がある、または写真が投稿された店（開拓済み）
     if(only && !dev){ return; }
     if(!hit(x)){ return; }
     if(dev){ menbu++; }
@@ -1216,6 +1230,13 @@ function copyText(t,msg){
 var STAMPS={went:{},want:{}};
 try{ var sv0=JSON.parse(localStorage.getItem("menbu_stamps")||"null"); if(sv0&&sv0.went&&sv0.want){ STAMPS=sv0; } }catch(e){}
 function stampKey(x){ return x.mi>=0?"m:"+MENBU[x.mi][0]:"p:"+x.name+"@"+x.lat.toFixed(3)+","+x.lon.toFixed(3); }
+// 写真が載っている店か。地図の取り方で場所が少しずれて目印が変わっても、同じ名前で約300m以内なら同じ店とみなす
+function explored(x){
+  if(PHOTOSHOPS[stampKey(x)]){ return true; }
+  if(x.mi>=0){ return false; }
+  var n=nameKey(x.name);
+  return Object.keys(PHOTOSHOPS).some(function(k){ var m=/^p:(.+)@(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(k); return !!m&&nameKey(m[1])===n&&Math.abs(m[2]-x.lat)<0.0031&&Math.abs(m[3]-x.lon)<0.0041; });
+}
 function saveStamps(){ try{ localStorage.setItem("menbu_stamps",JSON.stringify(STAMPS)); }catch(e){} updateStampCount(); }
 // 「行った」記録をポイントに同期する（お名前が入っているときだけ。失敗しても記録はローカルに残るので気にしない）
 // 名前の書き方の違い（大文字小文字・全角半角・空白）は同じ人として扱う（受け口と同じそろえ方）
@@ -1315,7 +1336,7 @@ function selectShop(x,fromList){
   var cl=el("button","xbtn","×"); cl.type="button"; cl.setAttribute("aria-label","閉じて一覧に戻る"); cl.addEventListener("click",function(){ closeDetail(); });
   head.appendChild(cl); box.appendChild(head);
   var meta=el("div","meta");
-  var devd=isM||!!PHOTOSHOPS[stampKey(x)];
+  var devd=isM||explored(x);
   var tagEl=el("span","tag "+(devd?"m":"n"),devd?"麺部の投稿あり":"未開拓"); meta.appendChild(tagEl);
   meta.appendChild(el("span","tag",x.kind));
   if(hasOrigin&&x.d!=null){ meta.appendChild(el("span","tag",fmt(x.d))); }
@@ -1418,6 +1439,7 @@ function selectShop(x,fromList){
       var arr=(j&&j.photos)||[]; firstShot=(j&&j.photos)?arr.length===0:false;
       if(arr.length&&!isM){ tagEl.className="tag m"; tagEl.textContent="麺部の投稿あり"; } // 写真が投稿された店は開拓済み
       fb.hidden=!firstShot; pb.textContent=firstShot?"📷 最初の1枚を投稿（＋"+(PT_PHOTO+PT_FIRST)+"ポイント）":"📷 写真を投稿（＋"+PT_PHOTO+"ポイント）";
+      if(window.__hatsu){ window.__hatsu.card(x,{first:firstShot,line:fb,button:pb,use:pfUse,points:PT_PHOTO+PT_FIRST}); }
       arr.forEach(function(p){
         var li=el("li"); li.appendChild(el("span","pn",p.name+"："));
         var own=/^https:\/\/uvdodybrxmllldazdtbu\.supabase\.co\/storage\/v1\/object\/public\/menbu-photos\//.test(p.url||"");
@@ -1439,9 +1461,9 @@ function selectShop(x,fromList){
     if(!name){ pfMsg.textContent="お名前を入れてください。"; return; }
     if(!pfData){ pfMsg.textContent="写真を選んでください。"; return; }
     try{ localStorage.setItem("menbu_name",name); }catch(e){}
-    pfGo.disabled=true; pfMsg.textContent="送っています…";
+    pfGo.disabled=true; pfMsg.textContent="送っています…"; var shot=pfData;
     fetch(API_PHOTO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,shopKey:stampKey(x),shopName:x.name,image:pfData,comment:comment})}).then(function(r){
-      if(r.ok){ r.json().then(function(j){ pfMsg.textContent="ありがとうございます！＋"+((j&&j.points)||PT_PHOTO)+"ポイント"+((j&&j.first)?"（最初の1枚ボーナス込み）":"")+"。"; }).catch(function(){ pfMsg.textContent="ありがとうございます。ポイントに追加しました。"; }); pfData=""; pfFile.value=""; pfPrev.hidden=true; pfComment.value=""; nd.hidden=true; PHOTOSHOPS[stampKey(x)]=1; updateStampCount(); loadPhotos(); try{ render(lastState); }catch(e){} return; }
+      if(r.ok){ r.json().then(function(j){ pfMsg.textContent="ありがとうございます！＋"+((j&&j.points)||PT_PHOTO)+"ポイント"+((j&&j.first)?"（最初の1枚ボーナス込み）":"")+"。"; if(j&&j.hatsu&&window.__hatsu){ window.__hatsu.won(x,name,shot,j.points); } }).catch(function(){ pfMsg.textContent="ありがとうございます。ポイントに追加しました。"; }); pfData=""; pfFile.value=""; pfPrev.hidden=true; pfComment.value=""; nd.hidden=true; PHOTOSHOPS[stampKey(x)]=1; updateStampCount(); loadPhotos(); try{ render(lastState); }catch(e){} return; }
       pfGo.disabled=false;
       pfMsg.textContent=r.status===429?"今日はこれ以上送れません。":(r.status===400?"写真かお名前を確かめてください。":"送れませんでした。少し待ってもう一度お試しください。");
     }).catch(function(){ pfGo.disabled=false; pfMsg.textContent="送れませんでした。通信の状態を確かめてください。"; });
@@ -1654,7 +1676,7 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
 })();
 // SHOP・このマップについて・麺AIの窓（どれかひとつだけ開く）
 (function(){
-  var ids=["shoppanel","infopanel","aipanel","stamppanel","eventpanel","pointpanel","pollpanel"], aib=document.getElementById("aiopen");
+  var ids=["shoppanel","infopanel","aipanel","stamppanel","hatsupanel","eventpanel","pointpanel","pollpanel"], aib=document.getElementById("aiopen");
   function closeAll(){ ids.forEach(function(id){ document.getElementById(id).hidden=true; }); aib.setAttribute("aria-expanded","false"); if(location.hash==="#shop"){ history.replaceState(null,"",location.pathname+location.search); } }
   function open(id){
     closeAll(); var p=document.getElementById(id); p.hidden=false;
@@ -1705,8 +1727,9 @@ window.addEventListener("resize",function(){ setSheet(sheetState); if(M.resize){
   setTimeout(apply,6000);
 })();
 </script>
-<script src="home.js?v=4"></script>
+<script src="hatsu.js?v=1"></script>
+<script src="home.js?v=5"></script>
 <script src="profile.js?v=1"></script>
-<script src="measure.js?v=5"></script>
+<script src="measure.js?v=6"></script>
 </body>
 </html>

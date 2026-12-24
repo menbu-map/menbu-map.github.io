@@ -1,0 +1,55 @@
+/* 初開拓：はんこ、ホームの帯、一覧、お祝いの画面 */
+.hplate{display:flex;align-items:center;gap:14px;margin:10px 0}
+.hplate .st{width:40px;height:auto;flex:none}
+.hplate span{display:block;font-size:13px;line-height:1.45;color:var(--sub)}
+.hplate b{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+#homeshop .hplate{margin:0 16px 16px}
+#homeshop .hnote{margin:0 16px 14px;font-size:14.5px;font-weight:700;color:var(--shu)}
+.dfirst.hline{display:block;border:0;border-radius:0;padding:0;margin:8px 0;font-size:15px;line-height:1.55}
+/* ホームの帯 */
+#home .hatsu{position:relative;padding:26px 16px 32px;max-width:720px}
+#home .hatsu img{position:absolute;right:20px;top:18px;width:58px;height:auto}
+#home .hatsu h2{margin:0}
+#home .hatsu .n{margin:0;font-size:17px;font-weight:700;color:var(--shu)}
+#home .hatsu .n b{font-size:46px;line-height:1.15;letter-spacing:-.02em;margin-right:2px}
+#home .hatsu>p{margin:4px 0 0;font-size:15px;padding-right:0}
+#home .hatsu>div{min-height:104px;padding-right:90px}
+#home .hatsu button{display:block;width:100%;max-width:493px;height:52px;margin-top:12px;border-radius:26px;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--sumi)}
+#home .hatsu button.go{margin-top:16px;background:var(--sumi);color:#fff;box-shadow:none}
+/* 一覧 */
+#hatsurank{list-style:none;margin:0 0 16px;padding:0}
+#hatsurank li{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;cursor:default}
+#hatsurank li.me{background:#f3f2ee;margin:0 -14px;padding:10px 14px}
+#hatsurank b{line-height:1.35;overflow-wrap:anywhere}
+#hatsurank i{display:flex;flex-wrap:wrap;gap:4px}
+#hatsurank u{width:12px;height:12px;border-radius:50%;background:var(--shu)}
+#hatsurank em{font-style:normal;font-weight:700;font-size:17px}
+#hatsunew{flex-direction:row;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:6px -14px 0;padding:0 14px 6px;scroll-padding-left:14px}
+#hatsunew li{flex:none;display:block;width:138px;padding:0;border:0;background:none;scroll-snap-align:start}
+#hatsunew button{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+#hatsunew .p{display:block;position:relative;height:172px;border-radius:14px;overflow:hidden;background:#d9d0c0;margin-bottom:6px}
+#hatsunew .p .f{width:100%;height:100%;object-fit:cover;display:block}
+#hatsunew .p .st{position:absolute;right:6px;bottom:6px;width:38px;height:auto}
+#hatsunew b{display:block;line-height:1.35;font-size:15px;overflow-wrap:anywhere}
+#hatsunew button>span:not(.p){display:block;font-size:13px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
+/* お祝い */
+#hatsuwin{border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--shu);color:#fff}
+#hatsuwin>div{max-width:480px;min-height:100%;margin:auto;padding:24px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+#hatsuwin h2{margin:0;font:400 46px/1.1 var(--brush);text-align:center}
+#hatsuwin .p{position:relative;width:min(60vw,236px,30vh);margin:20px auto 28px}
+#hatsuwin .p .f{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block}
+#hatsuwin .p .st{position:absolute;width:37%;height:auto;right:-13%;bottom:-9%}
+#hatsuwin[open] .p .st{animation:hslam .5s .25s cubic-bezier(.2,1.5,.5,1) both}
+@keyframes hslam{0%{transform:scale(2.6) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+#hatsuwin .n{margin:0;text-align:center;font-size:18px;font-weight:700;line-height:1.55}
+#hatsuwin .n span{display:block;font-size:24px;line-height:1.3;overflow-wrap:anywhere}
+#hatsuwin ul{flex-direction:row;gap:0;margin:16px 0 4px;border-block:1.5px solid #fff8}
+#hatsuwin li{flex:1;display:block;padding:9px 4px;border:0;border-radius:0;background:none;text-align:center;font-size:14px}
+#hatsuwin li+li{border-left:1.5px solid #fff8}
+#hatsuwin li b{display:block;font-size:27px;line-height:1.2}
+#hatsuwin .hb{display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:54px;margin-top:14px;border:0;border-radius:27px;background:#fff;color:var(--sumi);font:700 17px/1 var(--body);text-decoration:none;cursor:pointer}
+#hatsuwin .hb.w{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+#hatsuwin :focus-visible{outline-color:#fff}
+.hink{position:fixed;z-index:1100;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--shu);pointer-events:none;animation:hink 1.4s ease-out both}
+@keyframes hink{0%{transform:scale(.4);opacity:.8}100%{transform:scale(7);opacity:0}}
+@media(prefers-reduced-motion:reduce){#hatsuwin[open] .p .st{animation:none}.hink{display:none}}

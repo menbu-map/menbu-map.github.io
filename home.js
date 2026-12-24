@@ -147,7 +147,7 @@
   function sub(x){ for(var i=0;i<MENBU.length;i++){ if(MENBU[i][0]===x){ return [String(AREA_TXT[i]||"").replace(/（.*$/,""),MENBU[i][1]].filter(Boolean).join("・"); } } return ""; }
   // 地図で選んだ店（name,lat,lon,mi）を、ホームのカードと同じ形にする
   function fromMap(s){
-    var k=stampKey(s), hit=(ALL||[]).filter(function(q){ return q.key===k||(q.alt||[]).indexOf(k)>=0; })[0], p=PIC[k]||null, x={key:k,name:s.mi>=0?MENBU[s.mi][0]:s.name,la:s.lat,lo:s.lon,n:hit?hit.n:0,p:p,ph:!!(hit&&hit.ph)||!!PHOTOSHOPS[k]};
+    var k=stampKey(s), hit=(ALL||[]).filter(function(q){ return q.key===k||(q.alt||[]).indexOf(k)>=0; })[0], p=PIC[k]||null, x={key:k,name:s.mi>=0?MENBU[s.mi][0]:s.name,la:s.lat,lo:s.lon,n:hit?hit.n:0,p:p,ph:!!(hit&&hit.ph)||explored(s)};
     x.sub=(p&&p.sub)||(s.mi>=0?sub(x.name):""); x.look=p||sample(x,{}); return x;
   }
   window.__openShop=function(s){ shop(LIST.filter(function(q){ return q.key===stampKey(s); })[0]||fromMap(s)); };
@@ -278,6 +278,7 @@
     hd.addEventListener("pointerdown",function(e){ if(!e.target.closest("button")){ y0=e.clientY; if(hd.setPointerCapture){ hd.setPointerCapture(e.pointerId); } } });
     hd.addEventListener("pointermove",function(e){ if(y0!==null){ dlg.style.transform="translateY("+Math.max(0,e.clientY-y0)+"px)"; } });
     ["pointerup","pointercancel"].forEach(function(t){ hd.addEventListener(t,function(e){ if(y0===null){ return; } var d=e.clientY-y0; y0=null; dlg.style.transform=""; if(d>90&&t==="pointerup"){ dlg.close(); } }); });
+    if(known&&window.__hatsu){ window.__hatsu.detail(dlg.querySelector(".s-meta"),s,lead); }
     marks(); if(!dlg.open){ dlg.showModal(); } dlg.scrollTop=0; arm();
   }
   // 写真を大きく見る。横に送ると次の写真
